@@ -2461,6 +2461,7 @@
   function estadoCompartida(d) {
     if (!d.compartida) return '';
     const c = contactos.find(x => x.uid === d.compartida.con), quien = c ? c.nombre : d.persona;
+    if (d.compartida.pend) return ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>`;
     return d.compartida.estado === 'pendiente' ? ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>` : ` <span class="estado">· 👤 Compartida</span>`;
   }
 
@@ -2500,6 +2501,8 @@
     $('detDeudaAbono').hidden = n !== 'a';
     $('detDeudaPaso2').hidden = n !== 2;
     $('detDeudaAviso').hidden = n !== 2;
+    if (n === 2 && deudaSel && compartidaActiva(deudaSel) && !$('detDeudaAviso').textContent.includes('confirme'))
+      $('detDeudaAviso').textContent += ` Se enviará a ${nombreContacto(deudaSel.compartida.con, deudaSel.persona)} para que lo confirme; no cambia nada hasta que acepte.`;
   }
   $('listaDeudas').addEventListener('click', e => {
     const it = e.target.closest('.item.deuda'); if (!it) return;
@@ -2536,6 +2539,11 @@
     $('btnSaldar').textContent = debo ? '✓ Ya pagué' : '✓ Ya me pagaron';
     $('btnSaldar').className = 'btn full ' + (debo ? 'rojo' : 'verde');
     $('btnBorrarDeuda').textContent = cerrada ? 'Quitar del historial' : 'Eliminar';
+    const pendC = d.compartida && d.compartida.pend;
+    if (pendC) {   // hay un cambio esperando confirmación: no se puede hacer otro hasta que respondan
+      $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando a ${esc(nombreContacto(d.compartida.con, d.persona))}: ${esc(textoAccion(pendC.accion, pendC.monto))}.</div>`);
+      $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true;
+    } else $('btnBorrarDeuda').hidden = false;
     detallePaso(1);
     abrirHoja($('hojaDeuda'));
   }
@@ -2634,6 +2642,8 @@
 
   $('btnConfirmarPaso2').onclick = () => {
     const d = deudaSel; if (!d || !accion) return;
+    // Deuda compartida (aceptada por los dos): abono, «Ya pagué» o eliminar esperan la confirmación de la otra persona
+    if (compartidaActiva(d)) { pedirAccion(d, accion, { monto: abonoMonto, gastado }); deudaSel = null; accion = null; gastado = null; return; }
     const snapD = foto(), compD = metasCompletas();
     if (accion === 'saldar') {
       const debo = d.tipo === 'debo';
@@ -3868,6 +3878,17 @@
   // La otra persona aceptó o rechazó una deuda que enviaste
   function procesarRespuesta(sid, v) {
     if (v.estado === 'pendiente') return;
+    if (v.clase === 'accion') {
+      const d = deudas.find(x => x.compartida && x.compartida.id === v.sid), p = d && d.compartida.pend;
+      if (p && p.id === sid) {
+        const txt = textoAccion(p.accion, p.monto);
+        if (v.estado === 'aceptada') { aplicarAccionDeuda(d, p.accion, p); infosComp.push({ ic: '✅', titulo: `${v.paraNombre} confirmó: ${txt}`, texto: `«${v.nombre}» · ya se aplicó en las dos apps.` }); }
+        else { delete d.compartida.pend; guardarDeudas(); infosComp.push({ ic: '✕', titulo: `${v.paraNombre} rechazó: ${txt}`, texto: `«${v.nombre}» · no se aplicó ningún cambio.` }); }
+        pintarDeudas(); pintarInicio(); intentarMostrarComp();
+      }
+      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', sid), { avisado: true }).catch(() => {});
+      return;
+    }
     const local = enviadas[sid];
     if (local) {
       if (v.estado === 'aceptada') {
@@ -3889,11 +3910,64 @@
     if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
   }
 
+  /* ----- Cambios en deudas compartidas (abono, «Ya pagué», eliminar) con confirmación -----
+     No se aplican en ninguna app hasta que la otra persona acepta. Viajan en la misma colección, marcados con clase: 'accion'. */
+  const compartidaActiva = d => !!(d.compartida && d.compartida.estado === 'aceptada' && cuenta.uid && d.estado !== 'cerrada');
+  const nombreContacto = (uid, def) => { const c = contactos.find(x => x.uid === uid); return c ? c.nombre : def; };
+  const textoAccion = (a, monto) => a === 'abono' ? `abono de ${fmt(monto)}` : a === 'saldar' ? `marcar como pagada (${fmt(monto)})` : 'eliminar la deuda';
+  function pedirAccion(d, acc, { monto, gastado }) {
+    const id = idCompartida(), c = d.compartida, quien = nombreContacto(c.con, d.persona);
+    const m = acc === 'abono' ? monto : acc === 'saldar' ? pendienteDe(d) : pendienteDe(d);
+    c.pend = { id, accion: acc, monto: m, gastado: gastado != null ? gastado : null }; guardarDeudas();
+    const datos = { clase: 'accion', accion: acc, sid: c.id, de: cuenta.uid, deNombre: cuenta.nombre, para: c.con, paraNombre: quien,
+      tipoDeuda: d.tipo, nombre: d.nombre, monto: m, estado: 'pendiente', avisado: false };
+    const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar: ' + (e.code || e.message)));
+    if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
+    cerrarHoja(); pintarDeudas();
+    toast(`Se envió a ${quien} para que lo confirme`);
+  }
+  // Aplica un cambio confirmado en tu app (mismas reglas que al hacerlo a mano)
+  function aplicarAccionDeuda(d, acc, { monto, gastado } = {}) {
+    const ahora = Date.now();
+    if (acc === 'abono' && monto >= pendienteDe(d)) acc = 'saldar';   // si el abono cubre todo, se cierra
+    if (acc === 'saldar') {
+      if (d.tipo === 'debo') {
+        const g = gastado != null ? gastado : d.monto;
+        if (g > 0) movs.push({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: g, fecha: ahora, deudaId: d.id });
+        d.gastado = g;
+      } else {
+        const pend = pendienteDe(d);
+        if (pend > 0) movs.push({ id: nuevoId(), tipo: 'ingreso', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: pend, fecha: ahora, deudaId: d.id });
+      }
+      d.estado = 'cerrada'; d.fechaCierre = ahora;
+    } else if (acc === 'abono') {
+      const ab = { monto: r2(monto), fecha: ahora };
+      if (d.tipo === 'medeben') {
+        const mov = { id: nuevoId(), tipo: 'ingreso', categoria: 'Deuda', nombre: `Abono · ${d.nombre} · ${d.persona}`, monto: r2(monto), fecha: ahora, deudaId: d.id };
+        ab.movId = mov.id; movs.push(mov);
+      }
+      d.abonos = (d.abonos || []).concat(ab);
+    } else if (acc === 'borrar') {
+      movs = movs.filter(m => m.deudaId !== d.id && m.id !== d.movId);
+      deudas = deudas.filter(x => x.id !== d.id);
+    }
+    if (d.compartida) delete d.compartida.pend;
+    guardar(movs); guardarDeudas();
+  }
+
   /* ----- Ventana de avisos compartidos: aparece al momento (si no hay otra ventana abierta) ----- */
   function itemsComp() {
     const it = [];
     solicitudes.forEach(v => it.push({ k: 'sol', v, titulo: `${v.deNombre} quiere agregarte como contacto`, texto: 'Así podrán compartir deudas entre ustedes.' }));
     recibidas.forEach(v => {
+      if (v.clase === 'accion') {
+        const tuDebes = v.tipoDeuda === 'medeben';   // a quien lo pide le deben → tú debes
+        const t = v.accion === 'abono' ? (tuDebes ? `${v.deNombre} registró que le abonaste ${fmt(v.monto)}` : `${v.deNombre} dice que te abonó ${fmt(v.monto)}`)
+          : v.accion === 'saldar' ? (tuDebes ? `${v.deNombre} registró que ya le pagaste` : `${v.deNombre} dice que ya te pagó`)
+          : `${v.deNombre} quiere eliminar una deuda`;
+        it.push({ k: 'acc', v, titulo: t, texto: `«${v.nombre}» · ${fmt(v.monto)}${v.accion === 'borrar' ? ' pendientes. Se quitará de las dos apps.' : ''}` });
+        return;
+      }
       const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';   // al revés para quien la recibe
       const extra = textoCompensa({ nombre: v.deNombre, uid: v.de }, tipo, v.monto);
       it.push({ k: 'deu', v, titulo: v.tipo === 'medeben' ? `${v.deNombre} registró que le debes ${fmt(v.monto)}` : `${v.deNombre} registró que te debe ${fmt(v.monto)}`,
@@ -3931,6 +4005,17 @@
       const r = FB.doc(fbDb, 'vinculos', x.v.id);
       (si ? FB.updateDoc(r, { estado: 'aceptado' }) : FB.deleteDoc(r)).catch(er => toast('No se pudo responder: ' + (er.code || er.message)));
       if (si) toast(`${x.v.deNombre} ahora es tu contacto`);
+    } else if (x.k === 'acc') {
+      const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
+      if (si && !aplicadas[v.id]) {
+        const d = deudas.find(y => y.compartida && y.compartida.id === v.sid && y.estado !== 'cerrada');
+        if (d) aplicarAccionDeuda(d, v.accion, { monto: v.monto });
+        toast('Confirmado');
+      } else if (!si) toast('Rechazado. Se le avisará.');
+      aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
+      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
+        .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
+      pintarDeudas(); pintarInicio();
     } else if (x.k === 'deu') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
       if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
@@ -4053,7 +4138,7 @@
   // Si ya tenías sesión, se conecta solo al abrir la app (si no hay internet, sigue todo igual)
   if (cuenta.uid) setTimeout(() => cargarFB().catch(() => {}), 1200);
   // Solo en pruebas locales: simular respuestas de Firebase
-  if (location.hostname === 'localhost') window.__prueba = { procesarRespuesta, recibir: v => { recibidas.push(v); intentarMostrarComp(); } };
+  if (location.hostname === 'localhost') window.__prueba = { procesarRespuesta, recibir: v => { recibidas.push(v); intentarMostrarComp(); }, pend: id => { const d = deudas.find(x => x.id === id); return d && d.compartida && d.compartida.pend; } };
   pintarCuenta();
 
   /* =================== GUÍA =================== */
