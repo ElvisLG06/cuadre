@@ -566,6 +566,15 @@
     -webkit-user-select: text; user-select: text;
   }
   .campo input:focus { border-color: var(--muted); }
+  .campo textarea {
+    width: 100%; min-height: 64px; border-radius: 14px; border: 1.5px solid transparent; resize: none;
+    background: var(--bg); color: var(--text); padding: 12px 16px; display: block;
+    font-size: 16px; line-height: 1.4; font-family: inherit; outline: none;
+    -webkit-user-select: text; user-select: text;
+  }
+  .campo textarea:focus { border-color: var(--muted); }
+  .ficha.desc { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .ficha.desc b { text-align: left; font-weight: 500; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
   .campo .opc { font-style: normal; opacity: .7; }
   .campo .opc.req { color: var(--red); opacity: 1; }
   .select-wrap { position: relative; }
@@ -1161,6 +1170,10 @@
     <label class="campo">
       <span>Fecha</span>
       <input id="inFecha" type="date">
+    </label>
+    <label class="campo" id="campoDesc" hidden>
+      <span>Descripción <em class="opc">(opcional)</em></span>
+      <textarea id="inDesc" rows="2" maxlength="300" placeholder="Detalles que quieras recordar"></textarea>
     </label>
     <div class="nota-bloqueo" id="notaBloqueo" hidden>Este movimiento viene de una deuda: solo puedes cambiar el nombre y la fecha.</div>
     <div class="error" id="errForm"></div>
@@ -1883,7 +1896,7 @@
   const horaDe = ts => new Date(ts).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
   const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let busqueda = '';
-  const coincide = m => !busqueda || norm(m.nombre).includes(busqueda) || norm(m.categoria).includes(busqueda) || norm(tituloMov(m)).includes(busqueda) || (m.tipo === 'gasto' && norm(pagoDe(m)).includes(busqueda));
+  const coincide = m => !busqueda || norm(m.nombre).includes(busqueda) || norm(m.categoria).includes(busqueda) || norm(tituloMov(m)).includes(busqueda) || (m.tipo === 'gasto' && norm(pagoDe(m)).includes(busqueda)) || (!!m.desc && norm(m.desc).includes(busqueda));
   $('btnBuscar').onclick = () => { $('filaFiltros').classList.add('buscando'); setTimeout(() => $('inBuscar').focus(), 50); };
   $('cerrarBuscar').onclick = () => { $('inBuscar').value = ''; busqueda = ''; $('filaFiltros').classList.remove('buscando'); pintarLista(); };
   $('inBuscar').addEventListener('input', () => { busqueda = norm($('inBuscar').value.trim()); pintarLista(); });
@@ -1977,11 +1990,12 @@
     $('lblMonto').textContent = apo ? 'Monto que le llega ($)' : 'Monto ($)';
     $('campoCom').hidden = !apo; $('inCom').value = m && apo ? String(comDe(m)) : '';
     $('campoPago').hidden = tipo !== 'gasto';
+    $('campoDesc').hidden = apo; $('inDesc').value = m && m.desc ? m.desc : '';
     if (tipo === 'gasto') llenarPagos(m ? (m.pago || 'Efectivo') : 'Efectivo');
     pistaCom();
     const bloqueado = !!(m && (m.deudaId || m.metaId));
     $('inCategoria').disabled = bloqueado; $('inMonto').disabled = bloqueado; $('notaBloqueo').hidden = !bloqueado;
-    $('notaBloqueo').textContent = `Este movimiento viene de ${m && m.metaId ? 'una meta' : 'una deuda'}: solo puedes cambiar el nombre y la fecha.`;
+    $('notaBloqueo').textContent = `Este movimiento viene de ${m && m.metaId ? 'una meta' : 'una deuda'}: solo puedes cambiar el nombre, la fecha y la descripción.`;
     $('errForm').textContent = '';
     pintarPista();
     $('hojaForm').classList.toggle('gasto', tipo === 'gasto');
@@ -2036,7 +2050,9 @@
     }
     if (tipoActual === 'gasto') pago = $('inPago').value || 'Efectivo';
     const extra = tipoActual === 'aporte' ? { comision } : tipoActual === 'gasto' ? { pago } : {};
+    const desc = tipoActual === 'aporte' ? '' : $('inDesc').value.trim().slice(0, 300);
     if (!editId && manejarFrecuente({ categoria, nombre, monto: Math.round(monto * 100) / 100, ...extra })) return;
+    if (tipoActual !== 'aporte') { if (desc) extra.desc = desc; }
     const original = editId ? movs.find(x => x.id === editId) : null;
     // Transferencia + comisión no puede ser mayor a la ganancia actual (al editar, se cuenta lo que ya tenía)
     if (tipoActual === 'aporte') {
@@ -2055,6 +2071,7 @@
       original.categoria = categoria; original.nombre = nombre; original.fecha = fecha;
       if (!original.deudaId && !original.metaId) original.monto = Math.round(monto * 100) / 100;
       Object.assign(original, extra);
+      if (original.tipo !== 'aporte' && !desc) delete original.desc;
       toast(original.tipo === 'aporte' ? 'Transferencia actualizada' : 'Movimiento actualizado');
     } else {
       movs.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo: tipoActual, categoria, nombre, monto: Math.round(monto * 100) / 100, fecha, ...extra });
@@ -2095,6 +2112,7 @@
             : `<div class="ficha"><span>Categoría</span><b>${m.categoria ? esc(m.categoria) : '—'}</b></div>`}
       ${m.tipo === 'gasto' ? `<div class="ficha"><span>Tipo de pago</span><b class="${esCredito(m) ? 'oro' : ''}">${esc(pagoDe(m))}</b></div>` : ''}
       <div class="ficha"><span>${apo ? 'Total que salió' : 'Monto'}</span><b class="${cls}">${m.tipo === 'ingreso' ? '+' : '-'}${fmt(totalSale(m))}</b></div>
+      ${m.desc ? `<div class="ficha desc"><span>Descripción</span><b>${esc(m.desc)}</b></div>` : ''}
       ${esCredito(m) ? `<div class="ficha"><span>Ganancia</span><b>No la cambia: se descuenta de lo transferido</b></div>` : ''}
       <div class="ficha"><span>Fecha</span><b>${etiquetaDia(m.fecha)} · ${horaDe(m.fecha)}</b></div>`;
     abrirHoja($('hojaMov'));
@@ -3203,8 +3221,8 @@
       ti += i; tg += g; ta += a; resumen.push([mesLargo(ym), i, g, a, r2(i - g - a)]);
     });
     resumen.push(['TOTAL', r2(ti), r2(tg), r2(ta), r2(ti - tg - ta)]);
-    const movRows = [['Fecha', 'Hora', 'Tipo', 'Categoría', 'Nombre', 'Tipo de pago', 'Monto', 'Comisión', 'Efecto en ganancia']].concat(orden.map(m => [
-      isoDia(m.fecha), horaDe(m.fecha), etiquetaTipo(m.tipo), m.tipo === 'aporte' ? '' : m.categoria || '', m.tipo === 'aporte' ? tituloMov(m) + (notaApo(m) ? ' · ' + notaApo(m) : '') : m.nombre, m.tipo === 'gasto' ? pagoDe(m) : '', m.monto, comDe(m), r2(efecto(m))]));
+    const movRows = [['Fecha', 'Hora', 'Tipo', 'Categoría', 'Nombre', 'Tipo de pago', 'Monto', 'Comisión', 'Efecto en ganancia', 'Descripción']].concat(orden.map(m => [
+      isoDia(m.fecha), horaDe(m.fecha), etiquetaTipo(m.tipo), m.tipo === 'aporte' ? '' : m.categoria || '', m.tipo === 'aporte' ? tituloMov(m) + (notaApo(m) ? ' · ' + notaApo(m) : '') : m.nombre, m.tipo === 'gasto' ? pagoDe(m) : '', m.monto, comDe(m), r2(efecto(m)), m.desc || '']));
     const porCat = [['Mes', 'Tipo', 'Categoría', 'Total']];
     meses.forEach(ym => ['ingreso', 'gasto'].forEach(t => {
       const acc = {};
@@ -3220,7 +3238,7 @@
       logradas.map(m => [m.nombre, m.monto, m.monto, 'Lograda', '', isoDia(m.fecha), isoDia(m.fechaLograda)]));
     return [
       { nombre: 'Resumen por mes', filas: resumen, anchos: [20, 14, 14, 14, 14] },
-      { nombre: 'Movimientos', filas: movRows, anchos: [12, 8, 13, 18, 30, 18, 12, 11, 16] },
+      { nombre: 'Movimientos', filas: movRows, anchos: [12, 8, 13, 18, 30, 18, 12, 11, 16, 40] },
       { nombre: 'Por categoría', filas: porCat, anchos: [20, 10, 20, 14] },
       { nombre: 'Deudas', filas: deu, anchos: [10, 22, 18, 12, 12, 12, 10, 12, 14, 12, 20] },
       { nombre: 'Metas', filas: met, anchos: [22, 12, 12, 13, 10, 12, 12] }
@@ -3341,7 +3359,7 @@
 
   function limpiarCampos() {
     $('inCategoria').value = tipoActual === 'aporte' ? 'Aporte' : ''; $('inNombre').value = ''; $('inMonto').value = '';
-    $('inFecha').value = isoDia(Date.now()); $('errForm').textContent = ''; $('inCom').value = '';
+    $('inFecha').value = isoDia(Date.now()); $('errForm').textContent = ''; $('inCom').value = ''; $('inDesc').value = '';
     if (tipoActual === 'gasto') llenarPagos('Efectivo');
     pintarPista(); pistaCom();
   }
