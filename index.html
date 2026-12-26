@@ -177,6 +177,8 @@
   .abono { display: flex; justify-content: space-between; font-size: 14px; padding: 7px 0; border-top: 1px solid var(--surface-2); }
   .abono:first-of-type { border-top: 0; }
   .abono span { color: var(--muted); }
+  .abono small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .abono.comp b { color: var(--oro-txt); }
   .abono b { font-variant-numeric: tabular-nums; }
   /* Metas logradas */
   .logradas-t { display: flex; justify-content: space-between; align-items: center; margin: 22px 4px 10px; font-size: 13px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #d9b64a; }
@@ -1265,7 +1267,11 @@
     </label>
     <label class="campo">
       <span id="lblPersona">¿A quién le debes?</span>
-      <input id="dPersona" type="text" maxlength="30" placeholder="Nombre de la persona" enterkeyhint="next">
+      <div class="select-wrap">
+        <select id="dPersonaSel"></select>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <input id="dPersona" type="text" maxlength="30" placeholder="Nombre de la persona nueva" enterkeyhint="next" hidden style="margin-top:8px">
     </label>
     <label class="campo">
       <span id="lblFechaPago">¿Cuándo piensas pagar?</span>
@@ -1276,6 +1282,7 @@
       <input id="dMonto" type="text" inputmode="decimal" placeholder="0.00" enterkeyhint="done">
     </label>
     <div class="info-deuda" id="infoDeuda"></div>
+    <div class="aviso ok" id="infoCompensa" hidden></div>
     <div class="error" id="errDeuda"></div>
     <div class="botones">
       <button type="button" class="btn sec" id="cancelarDeuda">Cancelar</button>
@@ -2247,23 +2254,94 @@
       : 'Se registrará como gasto (Deuda) en Movimientos. Cuando te paguen, se registrará como ingreso.';
     $('guardarDeuda').className = 'btn ' + (debo ? 'rojo' : 'verde');
     $('dNombre').value = ''; $('dPersona').value = ''; $('dMonto').value = ''; $('errDeuda').textContent = '';
+    llenarPersonas(); pintarCompensa();
     abrirHoja($('hojaDeudaForm'));
   });
   $('cancelarDeuda').onclick = cerrarHoja;
+  /* ----- Personas: se eligen de una lista (las que ya usaste) o se agrega una nueva ----- */
+  const NUEVA = '__nueva__';
+  function personasConocidas() {
+    const vistas = new Map();
+    deudas.slice().sort((a, b) => b.fecha - a.fecha).forEach(d => { const k = norm(d.persona); if (d.persona && !vistas.has(k)) vistas.set(k, d.persona); });
+    return [...vistas.values()].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+  }
+  function llenarPersonas() {
+    const ps = personasConocidas();
+    $('dPersonaSel').innerHTML = '<option value="" disabled selected>Elige una persona</option>' +
+      ps.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + `<option value="${NUEVA}">+ Persona nueva…</option>`;
+    $('dPersonaSel').value = ps.length ? '' : NUEVA;
+    $('dPersona').hidden = !!ps.length;
+    $('dPersonaSel').classList.toggle('sin-valor', !!ps.length);
+  }
+  function personaElegida() {
+    const v = $('dPersonaSel').value;
+    if (v === NUEVA) {
+      const n = $('dPersona').value.trim().replace(/\s+/g, ' ');
+      const ya = personasConocidas().find(x => norm(x) === norm(n));   // "gaby" = "Gaby"
+      return ya || n;
+    }
+    return v || '';
+  }
+  $('dPersonaSel').addEventListener('change', () => {
+    const nueva = $('dPersonaSel').value === NUEVA;
+    $('dPersona').hidden = !nueva; $('dPersonaSel').classList.remove('sin-valor');
+    if (nueva) setTimeout(() => $('dPersona').focus(), 50);
+    pintarCompensa();
+  });
+  // Deudas activas con esa persona en el sentido contrario (las más antiguas primero)
+  const contrarias = (persona, tipo) => deudas.filter(d => d.estado !== 'cerrada' && d.tipo !== tipo && norm(d.persona) === norm(persona) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
+  function planCompensa(persona, tipo, monto) {
+    let resto = r2(monto); const pasos = [];
+    for (const d of contrarias(persona, tipo)) {
+      if (!(resto > 0)) break;
+      const pend = pendienteDe(d), usa = r2(Math.min(pend, resto));
+      pasos.push({ d, usa, cierra: usa >= pend });
+      resto = r2(resto - usa);
+    }
+    return { pasos, resto };
+  }
+  function pintarCompensa() {
+    const persona = personaElegida(), monto = parseMonto($('dMonto').value), box = $('infoCompensa');
+    const lista = persona ? contrarias(persona, tipoDeuda) : [];
+    $('infoDeuda').hidden = !!lista.length;   // con descuento, el aviso de abajo explica lo que pasa
+    if (!lista.length) { box.hidden = true; $('dFechaPago').closest('.campo').hidden = false; return; }
+    const pendTotal = r2(lista.reduce((a, d) => a + pendienteDe(d), 0));
+    const ya = tipoDeuda === 'medeben' ? `Ya le debes ${fmt(pendTotal)} a ${persona}.` : `${persona} ya te debe ${fmt(pendTotal)}.`;
+    let txt = ya + ' Este monto se descontará de esa deuda en vez de crear una nueva.';
+    let resto = null;
+    if (monto > 0) {
+      const plan = planCompensa(persona, tipoDeuda, monto); resto = plan.resto;
+      const queda = r2(pendTotal - (monto - plan.resto));
+      txt = ya + (plan.resto > 0
+        ? ` Se cerrará esa deuda y quedará una nueva: ${tipoDeuda === 'medeben' ? `${persona} te debe` : `le debes a ${persona}`} ${fmt(plan.resto)}.`
+        : queda > 0 ? ` Se descontarán ${fmt(monto)} y quedarán ${fmt(queda)} pendientes.` : ' Con esto la deuda queda saldada.');
+    }
+    box.textContent = txt; box.hidden = false;
+    $('dFechaPago').closest('.campo').hidden = resto !== null && !(resto > 0);   // sin deuda nueva no hace falta fecha
+  }
+  $('dMonto').addEventListener('input', pintarCompensa);
+  $('dPersona').addEventListener('input', pintarCompensa);
   $('dNombre').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dPersona').focus(); } });
   $('dPersona').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dMonto').focus(); } });
 
   $('hojaDeudaForm').addEventListener('submit', e => {
     e.preventDefault();
     const nombre = $('dNombre').value.trim();
-    const persona = $('dPersona').value.trim();
+    const persona = personaElegida();
     const monto = parseMonto($('dMonto').value);
     const err = t => { $('errDeuda').textContent = t; };
     if (!nombre) { err('Escribe un nombre para la deuda.'); $('dNombre').focus(); return; }
-    if (!persona) { err(tipoDeuda === 'debo' ? 'Escribe a quién le debes.' : 'Escribe quién te debe.'); $('dPersona').focus(); return; }
+    if (!persona) { err(tipoDeuda === 'debo' ? 'Elige a quién le debes.' : 'Elige quién te debe.'); return; }
     if (!(monto > 0)) { err('Escribe un monto mayor a 0.'); return; }
     if (monto > 999999999999) { err('El monto es demasiado grande.'); return; }
+    const m0 = r2(monto), plan = planCompensa(persona, tipoDeuda, m0);
     const fechaPago = $('dFechaPago').value;
+    if (plan.pasos.length) {
+      if (plan.resto > 0 && !fechaPago) { err(tipoDeuda === 'debo' ? 'Elige cuándo piensas pagar lo que quedará.' : 'Elige cuándo te pagarán lo que quedará.'); return; }
+      if (plan.resto > 0 && fechaPago < isoDia(Date.now())) { err('La fecha de pago no puede ser pasada.'); return; }
+      compensar(nombre, persona, plan, fechaPago);
+      return;
+    }
     if (!fechaPago) { err(tipoDeuda === 'debo' ? 'Elige cuándo piensas pagar.' : 'Elige cuándo te pagarán.'); return; }
     if (fechaPago < isoDia(Date.now())) { err('La fecha de pago no puede ser pasada.'); return; }
     const m = r2(monto);
@@ -2276,6 +2354,37 @@
     cerrarHoja(); pintarDeudas(); pintarInicio();
     toast(tipoDeuda === 'debo' ? 'Deuda registrada' : 'Deuda registrada · +gasto');
   });
+
+  /* ----- Compensación: una deuda nueva en sentido contrario descuenta la que ya existe ----- */
+  // Le debo a Gaby 50 y luego «Gaby me debe 20» → se registra como pago de 20 (queda 30).
+  // No genera ingresos ni gastos nuevos: es un cruce de cuentas. Si sobra, se cierra la deuda y se crea otra por el resto.
+  function compensar(nombre, persona, plan, fechaPago) {
+    const snap = foto(), ahora = Date.now();
+    plan.pasos.forEach(({ d, usa, cierra }) => {
+      d.abonos = (d.abonos || []).concat({ monto: usa, fecha: ahora, comp: true, nota: nombre });
+      if (cierra) {
+        if (d.tipo === 'debo') {   // como al pagar normalmente: lo que usaste del préstamo es gasto
+          movs.push({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: d.monto, fecha: ahora, deudaId: d.id });
+          d.gastado = d.monto;
+        }
+        d.estado = 'cerrada'; d.fechaCierre = ahora; d.compensada = true;
+      }
+    });
+    let nueva = null;
+    if (plan.resto > 0) {
+      nueva = { id: nuevoId(), tipo: tipoDeuda, estado: 'activa', nombre, persona, monto: plan.resto, fecha: ahora, fechaPago,
+        nota: `Resto después de descontar ${fmt(r2(plan.pasos.reduce((a, x) => a + x.usa, 0)))} de lo que ${tipoDeuda === 'medeben' ? 'le debías' : 'te debía'}.` };
+      if (tipoDeuda === 'medeben') {
+        const mov = { id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${persona}`, monto: plan.resto, fecha: ahora, deudaId: nueva.id };
+        nueva.movId = mov.id; movs.push(mov);
+      }
+      deudas.push(nueva);
+    }
+    guardar(movs); guardarDeudas();
+    cerrarHoja(); pintarDeudas(); pintarInicio();
+    const usado = r2(plan.pasos.reduce((a, x) => a + x.usa, 0));
+    toastDeshacer(nueva ? `Se descontó ${fmt(usado)} y quedó una deuda nueva de ${fmt(plan.resto)}` : `Se descontó ${fmt(usado)} de la deuda con ${persona}`, snap);
+  }
 
   /* ----- Detalle de una deuda ----- */
   let deudaSel = null, accion = null, gastado = null;
@@ -2304,6 +2413,7 @@
       <div class="ficha"><span>${debo ? 'Le debo a' : 'Me debe'}</span><b>${esc(d.persona)}</b></div>
       <div class="ficha"><span>Monto</span><b>${fmt(d.monto)}</b></div>
       <div class="ficha"><span>Desde</span><b>${fmtFecha(d.fecha)}</b></div>`;
+    if (d.nota) fichas += `<div class="ficha desc"><span>Nota</span><b>${esc(d.nota)}</b></div>`;
     if (!cerrada) {
       if (d.fechaPago) {
         const dd = diasHasta(d.fechaPago);
@@ -2314,14 +2424,14 @@
     const abonos = d.abonos || [];
     if (abonos.length && !cerrada) fichas += `<div class="ficha"><span>Pendiente</span><b class="${debo ? 'neg' : 'pos'}">${fmt(pendienteDe(d))}</b></div>`;
     if (cerrada) {
-      fichas += `<div class="ficha"><span>${debo ? 'Pagada' : 'Me pagaron'}</span><b>${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`;
+      fichas += `<div class="ficha"><span>${d.compensada ? 'Saldada por descuento' : debo ? 'Pagada' : 'Me pagaron'}</span><b>${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`;
       if (debo && d.gastado != null) {
         fichas += `<div class="ficha"><span>Gastado del préstamo</span><b class="neg">${fmt(d.gastado)}</b></div>`;
         if (d.gastado < d.monto) fichas += `<div class="ficha"><span>Devuelto sin usar</span><b>${fmt(r2(d.monto - d.gastado))}</b></div>`;
       }
     }
     $('detDeudaFichas').innerHTML = fichas + (abonos.length ? `<div class="abonos-lista"><div class="t">Abonos</div>` +
-      abonos.map(x => `<div class="abono"><span>${fmtFecha(x.fecha)}</span><b>${fmt(x.monto)}</b></div>`).join('') + '</div>' : '');
+      abonos.map(x => `<div class="abono${x.comp ? ' comp' : ''}"><span>${fmtFecha(x.fecha)}${x.comp ? `<small>Descontado: «${esc(x.nota || '')}»</small>` : ''}</span><b>${fmt(x.monto)}</b></div>`).join('') + '</div>' : '');
     $('btnSaldar').hidden = cerrada;
     $('btnAbono').hidden = cerrada;
     $('btnFechaDeuda').hidden = cerrada;
@@ -3097,7 +3207,8 @@
         .map(x => ({ id: String(x.id), tipo: x.tipo, nombre: x.nombre.slice(0, 40), persona: x.persona.slice(0, 30), monto: Math.round(+x.monto * 100) / 100, fecha: +x.fecha || Date.now(), movId: x.movId ? String(x.movId) : undefined,
           fechaPago: typeof x.fechaPago === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.fechaPago) ? x.fechaPago : undefined,
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
-          abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined })) : undefined }));
+          abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined })) : undefined,
+          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined }));
       const dIds = new Set(deudas.map(x => x.id));
       deudasPend = dVal.filter(x => !dIds.has(x.id));
       catsPend = d.categorias && typeof d.categorias === 'object' ? d.categorias : null;
