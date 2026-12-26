@@ -1989,7 +1989,10 @@
 
   /* ---------- Navegación ---------- */
   function abrirVista(id) { $('inicio').classList.add('off'); $(id).classList.add('on'); }
-  function cerrarVista(id) { pintarInicio(); $('inicio').classList.remove('off'); $(id).classList.remove('on'); }   // al volver, el inicio siempre está al día
+  function cerrarVista(id) {   // si había una ventana abierta encima, también se cierra
+    if (hojaAbierta) cerrarHoja();
+    document.querySelectorAll('.hoja.on').forEach(h => h.classList.remove('on')); $('velo').classList.remove('on');
+    pintarInicio(); $('inicio').classList.remove('off'); $(id).classList.remove('on'); }   // al volver, el inicio siempre está al día
   $('abrirMov').onclick = () => { pintarLista(); abrirVista('movimientos'); };
   $('cerrarMov').onclick = () => cerrarVista('movimientos');
   $('abrirDeudas').onclick = () => { pintarDeudas(); abrirVista('deudas'); };
