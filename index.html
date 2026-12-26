@@ -1273,13 +1273,13 @@
       </div>
       <input id="dPersona" type="text" maxlength="30" placeholder="Nombre de la persona nueva" enterkeyhint="next" hidden style="margin-top:8px">
     </label>
-    <label class="campo">
-      <span id="lblFechaPago">¿Cuándo piensas pagar?</span>
-      <input id="dFechaPago" type="date">
-    </label>
     <label class="campo monto">
       <span>Monto ($)</span>
       <input id="dMonto" type="text" inputmode="decimal" placeholder="0.00" enterkeyhint="done">
+    </label>
+    <label class="campo">
+      <span id="lblFechaPago">¿Cuándo piensas pagar?</span>
+      <input id="dFechaPago" type="date">
     </label>
     <div class="info-deuda" id="infoDeuda"></div>
     <div class="aviso ok" id="infoCompensa" hidden></div>
@@ -2317,7 +2317,7 @@
         : queda > 0 ? ` Se descontarán ${fmt(monto)} y quedarán ${fmt(queda)} pendientes.` : ' Con esto la deuda queda saldada.');
     }
     box.textContent = txt; box.hidden = false;
-    $('dFechaPago').closest('.campo').hidden = resto !== null && !(resto > 0);   // sin deuda nueva no hace falta fecha
+    $('dFechaPago').closest('.campo').hidden = !(resto > 0);   // solo se descuenta: no hace falta fecha
   }
   $('dMonto').addEventListener('input', pintarCompensa);
   $('dPersona').addEventListener('input', pintarCompensa);
