@@ -553,8 +553,10 @@
     transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s .32s;
   }
   /* Si la hoja es más alta que la pantalla, no se sale por arriba: se desliza por dentro */
-  .hoja { max-height: calc(100% - var(--safe-top) - 16px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .hoja { max-height: calc(100% - var(--safe-top) - 64px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .hoja.alta { overflow-y: hidden; }
+  /* Ingreso, Gasto y Transferencia abren a la misma altura y se deslizan igual */
+  #hojaForm { height: calc(100% - var(--safe-top) - 64px); }
   .hoja.on { transform: translateY(0); visibility: visible; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
   .hoja.alta { max-height: 88vh; display: flex; flex-direction: column; }
   .hoja.alta .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -22px; padding: 0 22px; flex: 1; min-height: 0; }
