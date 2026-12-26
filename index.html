@@ -179,6 +179,7 @@
   .abono span { color: var(--muted); }
   .abono small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
   .abono.comp b { color: var(--oro-txt); }
+  .abono.suma b { color: var(--text); }
   .abono b { font-variant-numeric: tabular-nums; }
   /* Metas logradas */
   .logradas-t { display: flex; justify-content: space-between; align-items: center; margin: 22px 4px 10px; font-size: 13px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #d9b64a; }
@@ -441,9 +442,12 @@
     position: absolute; left: 50%; bottom: calc(var(--safe-bottom) + 24px); z-index: 20;
     transform: translate(-50%, 140%); opacity: 0;
     background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 500;
-    padding: 12px 20px; border-radius: 999px; transition: transform .3s, opacity .3s;
+    padding: 12px 20px; border-radius: 22px; transition: transform .3s, opacity .3s;
     box-shadow: 0 8px 24px rgba(0,0,0,.35); white-space: nowrap;
+    width: max-content; max-width: calc(100% - 32px); box-sizing: border-box;
   }
+  .toast > span { white-space: normal; line-height: 1.3; }
+  .toast button { flex-shrink: 0; }   /* textos largos bajan de línea en vez de salirse */
   .toast.on { transform: translate(-50%, 0); opacity: 1; }
   .vacio { text-align: center; color: var(--muted); margin-top: 30%; font-size: 16px; line-height: 1.5; }
 
@@ -2296,6 +2300,7 @@
       return `<div class="seccion"><span>${titulo}</span>${cab}</div>` +
         (lista.length ? lista.map(d => {
           let sub = esc(d.persona) + estadoCompartida(d);
+          if (d.sumas && d.sumas.length) sub += ` <span class="estado">· ${d.sumas.length + 1} deudas sumadas</span>`;
           if (activas && d.abonos && d.abonos.length) sub += ` <span class="estado">· abonado ${fmt(r2(abonadoDe(d)))} de ${fmt(d.monto)}</span>`;
           if (!activas) {
             sub += ` <span class="estado">· pagada ${fmtDia(d.fechaCierre || d.fecha)}</span>`;
@@ -2375,6 +2380,9 @@
   // Deudas activas con esa persona en el sentido contrario (las más antiguas primero)
   const mismaPersona = (d, p) => (p.uid && d.contacto === p.uid) || (!d.contacto && !p.uid && norm(d.persona) === norm(p.nombre));
   const contrarias = (p, tipo) => deudas.filter(d => d.estado !== 'cerrada' && d.tipo !== tipo && mismaPersona(d, p) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
+  // Deuda activa en el mismo sentido con esa persona, a la que se puede sumar (sin cambios esperando respuesta)
+  const paraSumar = (p, tipo, compartida) => deudas.find(d => d.estado !== 'cerrada' && d.tipo === tipo && mismaPersona(d, p)
+    && !!d.compartida === !!compartida && !(d.compartida && (d.compartida.estado !== 'aceptada' || d.compartida.pend)));
   function planCompensa(p, tipo, monto) {
     let resto = r2(monto); const pasos = [];
     for (const d of contrarias(p, tipo)) {
@@ -2398,7 +2406,14 @@
   }
   function pintarCompensa() {
     const p = personaElegida(), monto = parseMonto($('dMonto').value), box = $('infoCompensa');
-    const comp = textoCompensa(p, tipoDeuda, monto);
+    let comp = textoCompensa(p, tipoDeuda, monto);
+    if (!comp && p.nombre) {
+      const ya = paraSumar(p, tipoDeuda, p.uid ? { estado: 'aceptada' } : null);
+      if (ya) {
+        const pend = pendienteDe(ya), base = tipoDeuda === 'medeben' ? `${p.nombre} ya te debe ${fmt(pend)}.` : `Ya le debes ${fmt(pend)} a ${p.nombre}.`;
+        comp = base + (monto > 0 ? ` Se sumará a esa deuda y quedará en ${fmt(r2(pend + monto))}.` : ' Este monto se sumará a esa deuda.');
+      }
+    }
     const envio = p.uid ? `Se enviará a ${p.nombre} para que la acepte.` : '';
     $('infoDeuda').hidden = !!comp;   // con descuento, el aviso de abajo explica lo que pasa
     const txt = [comp, envio].filter(Boolean).join(' ');
@@ -2429,8 +2444,14 @@
       }
     });
     const usado = r2(plan.pasos.reduce((a, x) => a + x.usa, 0));
-    let nueva = null;
-    if (plan.resto > 0) {
+    let nueva = null, sumada = null;
+    const misma = plan.resto > 0 ? paraSumar(p, tipo, compartida) : null;
+    if (misma) {   // ya hay deuda en el mismo sentido: se suma y queda en el historial
+      misma.monto = r2(misma.monto + plan.resto);
+      misma.sumas = (misma.sumas || []).concat(tag({ monto: plan.resto, fecha: ahora, nombre }));
+      if (tipo === 'medeben') movs.push(tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${p.nombre}`, monto: plan.resto, fecha: ahora, deudaId: misma.id }));
+      sumada = misma;
+    } else if (plan.resto > 0) {
       nueva = { id: nuevoId(), tipo, estado: 'activa', nombre, persona: p.nombre, monto: plan.resto, fecha: ahora };
       if (plan.pasos.length) nueva.nota = `Resto después de descontar ${fmt(usado)} de lo que ${tipo === 'medeben' ? 'le debías' : 'te debía'}.`;
       if (p.uid) nueva.contacto = p.uid;
@@ -2442,7 +2463,7 @@
       deudas.push(nueva);
     }
     guardar(movs); guardarDeudas();
-    return { usado, resto: plan.resto, nueva, pasos: plan.pasos.length };
+    return { usado, resto: plan.resto, nueva, sumada, pasos: plan.pasos.length };
   }
   // Deshace todo lo que hizo una deuda compartida (si la otra persona la rechaza)
   function revertirCompartida(sid) {
@@ -2453,6 +2474,11 @@
         d.abonos = d.abonos.filter(a => a.sid !== sid);
         if (!d.abonos.length) delete d.abonos;
       }
+      if (d.sumas && d.sumas.some(x => x.sid === sid)) {
+        d.sumas.filter(x => x.sid === sid).forEach(x => { d.monto = r2(d.monto - x.monto); });
+        d.sumas = d.sumas.filter(x => x.sid !== sid);
+        if (!d.sumas.length) delete d.sumas;
+      }
       if (d.cerradaPor === sid) { d.estado = 'activa'; delete d.fechaCierre; delete d.compensada; delete d.gastado; delete d.cerradaPor; }
     });
     guardar(movs); guardarDeudas();
@@ -2460,7 +2486,7 @@
   function estadoCompartida(d) {
     if (!d.compartida) return '';
     const c = contactos.find(x => x.uid === d.compartida.con), quien = c ? c.nombre : d.persona;
-    if (d.compartida.pend) return ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>`;
+    if (d.compartida.pend || (d.sumas || []).some(x => x.sid && enviadas[x.sid])) return ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>`;
     return d.compartida.estado === 'pendiente' ? ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>` : ` <span class="estado">· 👤 Compartida</span>`;
   }
 
@@ -2482,13 +2508,14 @@
       marcarEnviada(sid, { con: p.uid, conNombre: p.nombre, nombre, monto: m, tipo: tipoDeuda, estado: 'pendiente' });
       enviarDeuda({ sid, para: p.uid, paraNombre: p.nombre, tipo: tipoDeuda, nombre, monto: m });
       cerrarHoja(); pintarDeudas(); pintarInicio();
-      toast(res.pasos ? `Se descontó ${fmt(res.usado)} · enviada a ${p.nombre}` : `Enviada a ${p.nombre} para que la acepte`);
+      toast(res.pasos ? `Se descontó ${fmt(res.usado)} · enviada a ${p.nombre}` : res.sumada ? `Se sumó a la deuda con ${p.nombre} · enviada para que la acepte` : `Enviada a ${p.nombre} para que la acepte`);
       return;
     }
     const snap = foto();
     const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m });
     cerrarHoja(); pintarDeudas(); pintarInicio();
-    if (res.pasos) toastDeshacer(res.nueva ? `Se descontó ${fmt(res.usado)} y quedó una deuda nueva de ${fmt(res.resto)}` : `Se descontó ${fmt(res.usado)} de la deuda con ${p.nombre}`, snap);
+    if (res.sumada && !res.pasos) toastDeshacer(`Se sumó a la deuda con ${p.nombre}: ahora ${fmt(pendienteDe(res.sumada))}`, snap);
+    else if (res.pasos) toastDeshacer(res.nueva || res.sumada ? `Se descontó ${fmt(res.usado)} y quedaron ${fmt(res.resto)} por cobrar o pagar` : `Se descontó ${fmt(res.usado)} de la deuda con ${p.nombre}`, snap);
     else toast(tipoDeuda === 'debo' ? 'Deuda registrada' : 'Deuda registrada · +gasto');
   });
 
@@ -2531,6 +2558,13 @@
         if (d.gastado < d.monto) fichas += `<div class="ficha"><span>Devuelto sin usar</span><b>${fmt(r2(d.monto - d.gastado))}</b></div>`;
       }
     }
+    const sumas = d.sumas || [];
+    if (sumas.length) {
+      const inicial = r2(d.monto - sumas.reduce((a, x) => a + x.monto, 0));
+      fichas += `<div class="abonos-lista"><div class="t">Historial de la deuda</div>` +
+        `<div class="abono"><span>${fmtFecha(d.fecha)}<small>Inicio: «${esc(d.nombre)}»</small></span><b>${fmt(inicial)}</b></div>` +
+        sumas.map(x => `<div class="abono suma"><span>${fmtFecha(x.fecha)}<small>Se sumó: «${esc(x.nombre)}»</small></span><b>+${fmt(x.monto)}</b></div>`).join('') + '</div>';
+    }
     $('detDeudaFichas').innerHTML = fichas + (abonos.length ? `<div class="abonos-lista"><div class="t">Abonos</div>` +
       abonos.map(x => `<div class="abono${x.comp ? ' comp' : ''}"><span>${fmtFecha(x.fecha)}${x.comp ? `<small>Descontado: «${esc(x.nota || '')}»</small>` : ''}</span><b>${fmt(x.monto)}</b></div>`).join('') + '</div>' : '');
     $('btnSaldar').hidden = cerrada;
@@ -2548,10 +2582,10 @@
     } else {
       $('btnBorrarDeuda').hidden = false;
       // Descuento hecho por una deuda que enviaste y aún no aceptan: también se puede cancelar
-      const sidAb = (d.abonos || []).map(a => a.sid).find(x => x && enviadas[x] && enviadas[x].estado === 'pendiente');
+      const sidAb = [...(d.abonos || []), ...(d.sumas || [])].map(a => a.sid).find(x => x && enviadas[x] && enviadas[x].estado === 'pendiente');
       if (sidAb && !cerrada) {
         const e = enviadas[sidAb];
-        $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(e.conNombre)} acepte «${esc(e.nombre)}» (${fmt(e.monto)}), que se descontó aquí.
+        $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(e.conNombre)} acepte «${esc(e.nombre)}» (${fmt(e.monto)}), que se ${(d.sumas || []).some(x => x.sid === sidAb) ? 'sumó' : 'descontó'} aquí.
           <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
         $('btnCancelarSol').onclick = () => cancelarEnviada(sidAb);
       }
@@ -3237,7 +3271,7 @@
   });
 
   function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('on');
+    const t = $('toast'); t.innerHTML = `<span>${esc(msg)}</span>`; t.classList.add('on');
     clearTimeout(toast._t2);
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
   }
@@ -3308,7 +3342,8 @@
         .map(x => ({ id: String(x.id), tipo: x.tipo, nombre: x.nombre.slice(0, 40), persona: x.persona.slice(0, 30), monto: Math.round(+x.monto * 100) / 100, fecha: +x.fecha || Date.now(), movId: x.movId ? String(x.movId) : undefined,
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
           abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined })) : undefined,
-          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined }));
+          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined,
+          sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40) })) : undefined }));
       const dIds = new Set(deudas.map(x => x.id));
       deudasPend = dVal.filter(x => !dIds.has(x.id));
       catsPend = d.categorias && typeof d.categorias === 'object' ? d.categorias : null;
