@@ -897,8 +897,9 @@
   .contacto-fila .esp { color: #A8730F !important; }
   .cuenta .acc-cuenta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   .cuenta .salir { color: var(--muted); }
-  .por-responder { width: 100%; border: 0; border-radius: 14px; background: var(--oro-soft); color: var(--oro-txt); font-family: inherit; font-size: 14px; font-weight: 600; padding: 12px 14px; margin-bottom: 12px; text-align: left; display: flex; justify-content: space-between; gap: 10px; }
+  .por-responder { width: 100%; border: 0; border-radius: 14px; background: var(--oro-soft); color: var(--oro-txt); font-family: inherit; font-size: 14px; font-weight: 600; padding: 12px 14px; margin: 16px 0 0; flex-shrink: 0; text-align: left; display: flex; justify-content: space-between; gap: 10px; }
   .por-responder:active { filter: brightness(.96); }
+  .por-responder:not([hidden]) + .lista-deudas { margin-top: 2px; }   /* mismo espacio arriba y abajo del aviso */
   .comp-card { background: var(--bg); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
   .comp-card b { display: block; font-size: 15px; line-height: 1.35; }
   .comp-card small { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
