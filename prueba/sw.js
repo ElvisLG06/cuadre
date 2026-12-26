@@ -4,10 +4,10 @@
    - Una versión nueva solo se guarda si se descargó completa y es realmente la app.
    - Los movimientos NO están aquí: viven aparte en la memoria del iPhone.
    Cambia VERSION en cada actualización para que los iPhones la detecten. */
-const VERSION = 'cuadre-prueba-v17';
+const VERSION = 'cuadre-prueba-v18';
 const PREFIJO = VERSION.replace(/\d+$/, '');   // solo se borran copias viejas de ESTA app
 const OTRAS = [];                     // carpetas con otra app (versión de prueba): no tocarlas
-const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fb.js'];
 const MARCA = 'name="wyt-app"';
 
 self.addEventListener('install', e => {

@@ -875,6 +875,37 @@
   .seg-tema button { border: 0; background: none; height: 38px; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--muted); }
   .seg-tema button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .opcion .ico.x { background: #E4ECFB; color: #3F68C4; }
+
+  /* =================== CUENTA Y CONTACTOS =================== */
+  .cuenta { background: var(--bg); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .cuenta .t { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .cuenta small { display: block; font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .btn-google { width: 100%; height: 48px; margin-top: 12px; border-radius: 14px; border: 1.5px solid var(--surface-2); background: var(--surface); color: var(--text);
+    font-family: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-google:active { background: var(--surface-2); }
+  .link { background: none; border: 0; color: var(--green); font-family: inherit; font-size: 14px; font-weight: 600; padding: 10px 0 2px; }
+  .links-cuenta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .yo { display: flex; align-items: center; gap: 10px; }
+  .yo .av { width: 38px; height: 38px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+  .yo b { display: block; font-size: 15px; }
+  .yo small { font-size: 12.5px; }
+  .codigo { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .codigo small { font-size: 12px; }
+  .codigo b { font-size: 18px; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
+  .contacto-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 14px; }
+  .contacto-fila span:last-child { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .contacto-fila .esp { color: #A8730F !important; }
+  .cuenta .acc-cuenta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .cuenta .salir { color: var(--muted); }
+  .comp-card { background: var(--bg); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .comp-card b { display: block; font-size: 15px; line-height: 1.35; }
+  .comp-card small { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .comp-card .acc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .comp-card .acc.uno { grid-template-columns: 1fr; }
+  .comp-card .acc button { height: 42px; border-radius: 12px; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; }
+  .comp-card .no { background: var(--surface-2); color: var(--red); }
+  .comp-card .si { background: var(--green-btn); color: #fff; }
+  .comp-card .ok { background: var(--surface-2); color: var(--text); }
 </style>
 </head>
 <body>
@@ -1228,6 +1259,7 @@
   <div class="hoja" id="hojaResp">
     <div class="agarre"></div>
     <h3>Datos</h3>
+    <div class="cuenta" id="cuentaBox"></div>
     <button class="opcion" id="btnExportar">
       <span class="ico v"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>
       <span><b>Exportar respaldo</b><small>Crea un archivo con tus movimientos, deudas y metas. Guárdalo en Archivos, iCloud o envíatelo por WhatsApp.</small></span>
@@ -1463,6 +1495,11 @@
         <p>En Movimientos sale el <b>total</b> (lo que le llega + comisión), que es lo que sale de tu tarjeta y se resta de tu ganancia. No es un gasto: no aparece en Estadísticas ni en Presupuestos.</p>
         <p>Si pagas algo con su tarjeta, elige el tipo de pago <b>«Crédito de …»</b>: no se resta de tu ganancia, se descuenta de lo que le transferiste. El recuadro muestra el <b>neto</b> (transferido − gastado con su tarjeta) y la barra reparte en colores lo que le quedó, la comisión y lo gastado.</p>
       </div></details>
+      <details><summary>👥 Cuenta y deudas compartidas</summary><div class="cuerpo">
+        <p>En <b>Estadísticas → Datos → Cuenta</b> inicias sesión y ves tu <b>código</b>. Compártelo para que te agreguen, o agrega a otros con el suyo.</p>
+        <p>Al registrar una deuda con un contacto (👤), se le envía para que la <b>acepte o rechace</b>. Si la acepta, queda en las dos apps; si la rechaza, se quita de la tuya y te avisa.</p>
+        <p>Solo tu nombre, tu código, tus contactos y las deudas compartidas pasan por internet. Lo demás sigue solo en tu celular.</p>
+      </div></details>
       <details><summary>💳 Tipos de pago</summary><div class="cuerpo">
         <p>Cada gasto tiene un tipo de pago: <b>Efectivo</b>, <b>Débito</b> o <b>Crédito</b>. Puedes agregar los tuyos (Yape, Plin…) en <b>Estadísticas → Administrar categorías → Pagos</b>.</p>
       </div></details>
@@ -1498,6 +1535,57 @@
       <button type="submit" class="btn oro" id="guardarReceptor">Guardar</button>
     </div>
   </form>
+
+  <!-- ========== HOJA: ENTRAR CON CORREO ========== -->
+  <form class="hoja" id="hojaCorreo" autocomplete="on">
+    <div class="agarre"></div>
+    <h3 id="tituloCorreo">Entrar con correo</h3>
+    <label class="campo" id="campoNombreCuenta" hidden>
+      <span>Tu nombre</span>
+      <input id="cuNombre" type="text" maxlength="30" placeholder="Así te verán tus contactos" autocomplete="name">
+    </label>
+    <label class="campo">
+      <span>Correo</span>
+      <input id="cuCorreo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com">
+    </label>
+    <label class="campo">
+      <span>Contraseña</span>
+      <input id="cuClave" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+    </label>
+    <div class="error" id="errCorreo"></div>
+    <div class="botones">
+      <button type="button" class="btn sec" id="cancelarCorreo">Cancelar</button>
+      <button type="submit" class="btn verde" id="entrarCorreo">Entrar</button>
+    </div>
+    <div class="links-cuenta">
+      <button type="button" class="link" id="alternarCorreo">¿No tienes cuenta? Crear una</button>
+      <button type="button" class="link" id="olvideClave">Olvidé mi contraseña</button>
+    </div>
+  </form>
+
+  <!-- ========== HOJA: AGREGAR CONTACTO ========== -->
+  <form class="hoja" id="hojaContacto" autocomplete="off">
+    <div class="agarre"></div>
+    <h3>Agregar contacto</h3>
+    <p class="det">Pídele su código (lo ve en Estadísticas → Datos) y escríbelo aquí. Le llegará una solicitud para aceptarte.</p>
+    <label class="campo">
+      <span>Código</span>
+      <input id="coCodigo" type="text" maxlength="14" placeholder="Ej. GABY-4821" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:1px">
+    </label>
+    <div class="error" id="errContacto"></div>
+    <div class="botones">
+      <button type="button" class="btn sec" id="cancelarContacto">Cancelar</button>
+      <button type="submit" class="btn verde" id="enviarContacto">Enviar solicitud</button>
+    </div>
+  </form>
+
+  <!-- ========== HOJA: AVISOS COMPARTIDOS ========== -->
+  <div class="hoja" id="hojaComp">
+    <div class="agarre"></div>
+    <h3>Avisos</h3>
+    <div id="listaComp"></div>
+    <button class="btn sec full" id="cerrarComp" style="margin-top:6px">Cerrar</button>
+  </div>
 
   <div class="toast" id="toast">Movimiento eliminado</div>
 
@@ -1919,9 +2007,11 @@
   function abrirHoja(el) { hojaAbierta = el; $('velo').classList.add('on'); el.classList.add('on'); }
   function cerrarHoja() {
     if (!hojaAbierta) return;
+    if (hojaAbierta.id === 'hojaComp' && typeof sigComp === 'function') compCerradoSig = sigComp();
     document.activeElement && document.activeElement.blur();
     hojaAbierta.classList.remove('on'); $('velo').classList.remove('on'); hojaAbierta = null;
     setTimeout(() => typeof reposar === 'function' && reposar(), 350);
+    setTimeout(() => intentarMostrarComp(), 450);
   }
   $('velo').onclick = cerrarHoja;
 
@@ -2203,7 +2293,7 @@
         : 'Aún no hay deudas cerradas';
       return `<div class="seccion"><span>${titulo}</span>${cab}</div>` +
         (lista.length ? lista.map(d => {
-          let sub = esc(d.persona);
+          let sub = esc(d.persona) + estadoCompartida(d);
           if (activas && d.abonos && d.abonos.length) sub += ` <span class="estado">· abonado ${fmt(r2(abonadoDe(d)))} de ${fmt(d.monto)}</span>`;
           if (!activas) {
             sub += ` <span class="estado">· pagada ${fmtDia(d.fechaCierre || d.fecha)}</span>`;
@@ -2241,27 +2331,38 @@
   $('cancelarDeuda').onclick = cerrarHoja;
   /* ----- Personas: se eligen de una lista (las que ya usaste) o se agrega una nueva ----- */
   const NUEVA = '__nueva__';
+  // Contactos conectados con tu cuenta (se llenan desde Firebase): [{ uid, nombre }]
+  let contactos = [];
+  try { contactos = JSON.parse(localStorage.getItem('cuadre_contactos_v1') || '[]'); } catch (e) { contactos = []; }
   function personasConocidas() {
     const vistas = new Map();
-    deudas.slice().sort((a, b) => b.fecha - a.fecha).forEach(d => { const k = norm(d.persona); if (d.persona && !vistas.has(k)) vistas.set(k, d.persona); });
-    return [...vistas.values()].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    deudas.slice().sort((a, b) => b.fecha - a.fecha).forEach(d => { const k = norm(d.persona); if (d.persona && !d.contacto && !vistas.has(k)) vistas.set(k, d.persona); });
+    return [...vistas.values()].filter(n => !contactos.some(c => norm(c.nombre) === norm(n)))
+      .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
   }
   function llenarPersonas() {
-    const ps = personasConocidas();
-    $('dPersonaSel').innerHTML = '<option value="" disabled selected>Elige una persona</option>' +
-      ps.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + `<option value="${NUEVA}">+ Persona nueva…</option>`;
-    $('dPersonaSel').value = ps.length ? '' : NUEVA;
-    $('dPersona').hidden = !!ps.length;
-    $('dPersonaSel').classList.toggle('sin-valor', !!ps.length);
+    const ps = personasConocidas(), hay = ps.length || contactos.length;
+    let html = '<option value="" disabled selected>Elige una persona</option>';
+    if (contactos.length) html += '<optgroup label="Tus contactos">' + contactos.map(c => `<option value="uid:${esc(c.uid)}">👤 ${esc(c.nombre)}</option>`).join('') + '</optgroup>';
+    if (ps.length) html += (contactos.length ? '<optgroup label="Sin app">' : '') + ps.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + (contactos.length ? '</optgroup>' : '');
+    html += `<option value="${NUEVA}">+ Persona nueva…</option>`;
+    $('dPersonaSel').innerHTML = html;
+    $('dPersonaSel').value = hay ? '' : NUEVA;
+    $('dPersona').hidden = !!hay;
+    $('dPersonaSel').classList.toggle('sin-valor', !!hay);
   }
+  // Persona elegida: { nombre, uid } (uid solo si es un contacto con cuenta)
   function personaElegida() {
     const v = $('dPersonaSel').value;
+    if (v && v.startsWith('uid:')) { const c = contactos.find(x => x.uid === v.slice(4)); return c ? { nombre: c.nombre, uid: c.uid } : { nombre: '', uid: null }; }
     if (v === NUEVA) {
       const n = $('dPersona').value.trim().replace(/\s+/g, ' ');
+      const c = contactos.find(x => norm(x.nombre) === norm(n));
+      if (c) return { nombre: c.nombre, uid: c.uid };
       const ya = personasConocidas().find(x => norm(x) === norm(n));   // "gaby" = "Gaby"
-      return ya || n;
+      return { nombre: ya || n, uid: null };
     }
-    return v || '';
+    return { nombre: v || '', uid: null };
   }
   $('dPersonaSel').addEventListener('change', () => {
     const nueva = $('dPersonaSel').value === NUEVA;
@@ -2270,10 +2371,11 @@
     pintarCompensa();
   });
   // Deudas activas con esa persona en el sentido contrario (las más antiguas primero)
-  const contrarias = (persona, tipo) => deudas.filter(d => d.estado !== 'cerrada' && d.tipo !== tipo && norm(d.persona) === norm(persona) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
-  function planCompensa(persona, tipo, monto) {
+  const mismaPersona = (d, p) => (p.uid && d.contacto === p.uid) || (!d.contacto && !p.uid && norm(d.persona) === norm(p.nombre));
+  const contrarias = (p, tipo) => deudas.filter(d => d.estado !== 'cerrada' && d.tipo !== tipo && mismaPersona(d, p) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
+  function planCompensa(p, tipo, monto) {
     let resto = r2(monto); const pasos = [];
-    for (const d of contrarias(persona, tipo)) {
+    for (const d of contrarias(p, tipo)) {
       if (!(resto > 0)) break;
       const pend = pendienteDe(d), usa = r2(Math.min(pend, resto));
       pasos.push({ d, usa, cierra: usa >= pend });
@@ -2281,82 +2383,111 @@
     }
     return { pasos, resto };
   }
-  function pintarCompensa() {
-    const persona = personaElegida(), monto = parseMonto($('dMonto').value), box = $('infoCompensa');
-    const lista = persona ? contrarias(persona, tipoDeuda) : [];
-    $('infoDeuda').hidden = !!lista.length;   // con descuento, el aviso de abajo explica lo que pasa
-    if (!lista.length) { box.hidden = true; return; }
+  function textoCompensa(p, tipo, monto) {
+    const lista = p.nombre ? contrarias(p, tipo) : [];
+    if (!lista.length) return '';
     const pendTotal = r2(lista.reduce((a, d) => a + pendienteDe(d), 0));
-    const ya = tipoDeuda === 'medeben' ? `Ya le debes ${fmt(pendTotal)} a ${persona}.` : `${persona} ya te debe ${fmt(pendTotal)}.`;
-    let txt = ya + ' Este monto se descontará de esa deuda en vez de crear una nueva.';
-    let resto = null;
-    if (monto > 0) {
-      const plan = planCompensa(persona, tipoDeuda, monto); resto = plan.resto;
-      const queda = r2(pendTotal - (monto - plan.resto));
-      txt = ya + (plan.resto > 0
-        ? ` Se cerrará esa deuda y quedará una nueva: ${tipoDeuda === 'medeben' ? `${persona} te debe` : `le debes a ${persona}`} ${fmt(plan.resto)}.`
-        : queda > 0 ? ` Se descontarán ${fmt(monto)} y quedarán ${fmt(queda)} pendientes.` : ' Con esto la deuda queda saldada.');
-    }
-    box.textContent = txt; box.hidden = false;
+    const ya = tipo === 'medeben' ? `Ya le debes ${fmt(pendTotal)} a ${p.nombre}.` : `${p.nombre} ya te debe ${fmt(pendTotal)}.`;
+    if (!(monto > 0)) return ya + ' Este monto se descontará de esa deuda en vez de crear una nueva.';
+    const plan = planCompensa(p, tipo, monto), queda = r2(pendTotal - (monto - plan.resto));
+    return ya + (plan.resto > 0
+      ? ` Se cerrará esa deuda y quedará una nueva: ${tipo === 'medeben' ? `${p.nombre} te debe` : `le debes a ${p.nombre}`} ${fmt(plan.resto)}.`
+      : queda > 0 ? ` Se descontarán ${fmt(monto)} y quedarán ${fmt(queda)} pendientes.` : ' Con esto la deuda queda saldada.');
+  }
+  function pintarCompensa() {
+    const p = personaElegida(), monto = parseMonto($('dMonto').value), box = $('infoCompensa');
+    const comp = textoCompensa(p, tipoDeuda, monto);
+    const envio = p.uid ? `Se enviará a ${p.nombre} para que la acepte.` : '';
+    $('infoDeuda').hidden = !!comp;   // con descuento, el aviso de abajo explica lo que pasa
+    const txt = [comp, envio].filter(Boolean).join(' ');
+    box.textContent = txt; box.hidden = !txt;
+    $('guardarDeuda').textContent = p.uid ? 'Guardar y enviar' : 'Guardar';
   }
   $('dMonto').addEventListener('input', pintarCompensa);
   $('dPersona').addEventListener('input', pintarCompensa);
   $('dNombre').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dPersona').focus(); } });
   $('dPersona').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dMonto').focus(); } });
 
-  $('hojaDeudaForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const nombre = $('dNombre').value.trim();
-    const persona = personaElegida();
-    const monto = parseMonto($('dMonto').value);
-    const err = t => { $('errDeuda').textContent = t; };
-    if (!nombre) { err('Escribe un nombre para la deuda.'); $('dNombre').focus(); return; }
-    if (!persona) { err(tipoDeuda === 'debo' ? 'Elige a quién le debes.' : 'Elige quién te debe.'); return; }
-    if (!(monto > 0)) { err('Escribe un monto mayor a 0.'); return; }
-    if (monto > 999999999999) { err('El monto es demasiado grande.'); return; }
-    const m0 = r2(monto), plan = planCompensa(persona, tipoDeuda, m0);
-    if (plan.pasos.length) { compensar(nombre, persona, plan); return; }
-    const m = r2(monto);
-    const d = { id: nuevoId(), tipo: tipoDeuda, estado: 'activa', nombre, persona, monto: m, fecha: Date.now() };
-    if (tipoDeuda === 'medeben') {
-      const mov = { id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${persona}`, monto: m, fecha: Date.now(), deudaId: d.id };
-      d.movId = mov.id; movs.push(mov); guardar(movs);
-    }
-    deudas.push(d); guardarDeudas();
-    cerrarHoja(); pintarDeudas(); pintarInicio();
-    toast(tipoDeuda === 'debo' ? 'Deuda registrada' : 'Deuda registrada · +gasto');
-  });
-
-  /* ----- Compensación: una deuda nueva en sentido contrario descuenta la que ya existe ----- */
-  // Le debo a Gaby 50 y luego «Gaby me debe 20» → se registra como pago de 20 (queda 30).
-  // No genera ingresos ni gastos nuevos: es un cruce de cuentas. Si sobra, se cierra la deuda y se crea otra por el resto.
-  function compensar(nombre, persona, plan) {
-    const snap = foto(), ahora = Date.now();
+  /* ----- Registrar una deuda (desde el formulario o al aceptar una compartida) -----
+     Si ya hay deuda en sentido contrario con esa persona, se descuenta (cruce de cuentas, sin ingresos ni gastos nuevos).
+     Si sobra, se cierra esa deuda y se crea otra por el resto. Con «sid» (deuda compartida) todo queda marcado
+     para poder deshacerlo si la otra persona la rechaza. */
+  function registrarDeuda({ tipo, nombre, p, monto, sid, compartida }) {
+    const ahora = Date.now(), plan = planCompensa(p, tipo, monto);
+    const tag = o => (sid ? Object.assign(o, { sid }) : o);
     plan.pasos.forEach(({ d, usa, cierra }) => {
-      d.abonos = (d.abonos || []).concat({ monto: usa, fecha: ahora, comp: true, nota: nombre });
+      d.abonos = (d.abonos || []).concat(tag({ monto: usa, fecha: ahora, comp: true, nota: nombre }));
       if (cierra) {
         if (d.tipo === 'debo') {   // como al pagar normalmente: lo que usaste del préstamo es gasto
-          movs.push({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: d.monto, fecha: ahora, deudaId: d.id });
+          movs.push(tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: d.monto, fecha: ahora, deudaId: d.id }));
           d.gastado = d.monto;
         }
         d.estado = 'cerrada'; d.fechaCierre = ahora; d.compensada = true;
+        if (sid) d.cerradaPor = sid;
       }
     });
+    const usado = r2(plan.pasos.reduce((a, x) => a + x.usa, 0));
     let nueva = null;
     if (plan.resto > 0) {
-      nueva = { id: nuevoId(), tipo: tipoDeuda, estado: 'activa', nombre, persona, monto: plan.resto, fecha: ahora,
-        nota: `Resto después de descontar ${fmt(r2(plan.pasos.reduce((a, x) => a + x.usa, 0)))} de lo que ${tipoDeuda === 'medeben' ? 'le debías' : 'te debía'}.` };
-      if (tipoDeuda === 'medeben') {
-        const mov = { id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${persona}`, monto: plan.resto, fecha: ahora, deudaId: nueva.id };
+      nueva = { id: nuevoId(), tipo, estado: 'activa', nombre, persona: p.nombre, monto: plan.resto, fecha: ahora };
+      if (plan.pasos.length) nueva.nota = `Resto después de descontar ${fmt(usado)} de lo que ${tipo === 'medeben' ? 'le debías' : 'te debía'}.`;
+      if (p.uid) nueva.contacto = p.uid;
+      if (compartida) nueva.compartida = compartida;
+      if (tipo === 'medeben') {
+        const mov = tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${p.nombre}`, monto: plan.resto, fecha: ahora, deudaId: nueva.id });
         nueva.movId = mov.id; movs.push(mov);
       }
       deudas.push(nueva);
     }
     guardar(movs); guardarDeudas();
-    cerrarHoja(); pintarDeudas(); pintarInicio();
-    const usado = r2(plan.pasos.reduce((a, x) => a + x.usa, 0));
-    toastDeshacer(nueva ? `Se descontó ${fmt(usado)} y quedó una deuda nueva de ${fmt(plan.resto)}` : `Se descontó ${fmt(usado)} de la deuda con ${persona}`, snap);
+    return { usado, resto: plan.resto, nueva, pasos: plan.pasos.length };
   }
+  // Deshace todo lo que hizo una deuda compartida (si la otra persona la rechaza)
+  function revertirCompartida(sid) {
+    movs = movs.filter(m => m.sid !== sid);
+    deudas = deudas.filter(d => !(d.compartida && d.compartida.id === sid));
+    deudas.forEach(d => {
+      if (d.abonos && d.abonos.some(a => a.sid === sid)) {
+        d.abonos = d.abonos.filter(a => a.sid !== sid);
+        if (!d.abonos.length) delete d.abonos;
+      }
+      if (d.cerradaPor === sid) { d.estado = 'activa'; delete d.fechaCierre; delete d.compensada; delete d.gastado; delete d.cerradaPor; }
+    });
+    guardar(movs); guardarDeudas();
+  }
+  function estadoCompartida(d) {
+    if (!d.compartida) return '';
+    const c = contactos.find(x => x.uid === d.compartida.con), quien = c ? c.nombre : d.persona;
+    return d.compartida.estado === 'pendiente' ? ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>` : ` <span class="estado">· 👤 Compartida</span>`;
+  }
+
+  $('hojaDeudaForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const nombre = $('dNombre').value.trim();
+    const p = personaElegida();
+    const monto = parseMonto($('dMonto').value);
+    const err = t => { $('errDeuda').textContent = t; };
+    if (!nombre) { err('Escribe un nombre para la deuda.'); $('dNombre').focus(); return; }
+    if (!p.nombre) { err(tipoDeuda === 'debo' ? 'Elige a quién le debes.' : 'Elige quién te debe.'); return; }
+    if (!(monto > 0)) { err('Escribe un monto mayor a 0.'); return; }
+    if (monto > 999999999999) { err('El monto es demasiado grande.'); return; }
+    const m = r2(monto);
+    if (p.uid) {   // contacto con cuenta: se registra ya (cuenta en tu ganancia) y se le envía para que la acepte
+      if (!cuenta.uid) { err('Inicia sesión en Estadísticas → Datos para enviar deudas a tus contactos.'); return; }
+      const sid = idCompartida();
+      const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m, sid, compartida: { id: sid, con: p.uid, estado: 'pendiente', rol: 'yo' } });
+      marcarEnviada(sid, { con: p.uid, conNombre: p.nombre, nombre, monto: m, tipo: tipoDeuda, estado: 'pendiente' });
+      enviarDeuda({ sid, para: p.uid, paraNombre: p.nombre, tipo: tipoDeuda, nombre, monto: m });
+      cerrarHoja(); pintarDeudas(); pintarInicio();
+      toast(res.pasos ? `Se descontó ${fmt(res.usado)} · enviada a ${p.nombre}` : `Enviada a ${p.nombre} para que la acepte`);
+      return;
+    }
+    const snap = foto();
+    const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m });
+    cerrarHoja(); pintarDeudas(); pintarInicio();
+    if (res.pasos) toastDeshacer(res.nueva ? `Se descontó ${fmt(res.usado)} y quedó una deuda nueva de ${fmt(res.resto)}` : `Se descontó ${fmt(res.usado)} de la deuda con ${p.nombre}`, snap);
+    else toast(tipoDeuda === 'debo' ? 'Deuda registrada' : 'Deuda registrada · +gasto');
+  });
 
   /* ----- Detalle de una deuda ----- */
   let deudaSel = null, accion = null, gastado = null;
@@ -2385,6 +2516,7 @@
       <div class="ficha"><span>Monto</span><b>${fmt(d.monto)}</b></div>
       <div class="ficha"><span>Desde</span><b>${fmtFecha(d.fecha)}</b></div>`;
     if (d.nota) fichas += `<div class="ficha desc"><span>Nota</span><b>${esc(d.nota)}</b></div>`;
+    if (d.compartida) fichas += `<div class="ficha"><span>Compartida</span><b>${d.compartida.estado === 'pendiente' ? '⏳ Esperando respuesta' : '✓ Aceptada por los dos'}</b></div>`;
     const abonos = d.abonos || [];
     if (abonos.length && !cerrada) fichas += `<div class="ficha"><span>Pendiente</span><b class="${debo ? 'neg' : 'pos'}">${fmt(pendienteDe(d))}</b></div>`;
     if (cerrada) {
@@ -3601,6 +3733,325 @@
   });
   if (mqOscuro.addEventListener) mqOscuro.addEventListener('change', () => { if (tema === 'auto') aplicarTema(); });
   aplicarTema();
+
+  /* =================== CUENTA Y DEUDAS COMPARTIDAS (Firebase) ===================
+     En Firebase solo viven: tu nombre, tu código, tus contactos y las deudas compartidas.
+     Ingresos, gastos, transferencias y metas nunca salen del celular.
+     La app funciona igual sin cuenta o sin internet: lo compartido se envía cuando vuelve la conexión. */
+  const FB_CONFIG = {
+    apiKey: 'AIzaSyDyxQ46aSeC8XHvobxSQhF_6-ZXzA2oyR4',
+    authDomain: 'cuadre-d887e.firebaseapp.com',
+    projectId: 'cuadre-d887e',
+    storageBucket: 'cuadre-d887e.firebasestorage.app',
+    messagingSenderId: '229300247468',
+    appId: '1:229300247468:web:12af2af4d0dbeb3b377809'
+  };
+  const KEY_CUENTA = 'cuadre_cuenta_v1', KEY_ENV = 'cuadre_enviadas_v1', KEY_APLIC = 'cuadre_aplicadas_v1', KEY_CONTACTOS = 'cuadre_contactos_v1';
+  const leerJ = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
+  const escribirJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const cuenta = Object.assign({ uid: null, nombre: '', correo: '', codigo: '' }, leerJ(KEY_CUENTA, {}));
+  let enviadas = leerJ(KEY_ENV, {}), aplicadas = leerJ(KEY_APLIC, {});
+  let FB = null, fbAuth = null, fbDb = null, fbCargando = null, estadoCuenta = cuenta.uid ? 'ok' : 'fuera', nombrePendiente = '';
+  let solicitudes = [], enviadasContacto = [], recibidas = [], infosComp = [];
+  const escuchas = [];
+
+  const idCompartida = () => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(20)); r.forEach(n => s += a[n % a.length]); return s; };
+  function marcarEnviada(sid, datos) { enviadas[sid] = datos; escribirJ(KEY_ENV, enviadas); }
+
+  function cargarFB() {
+    if (fbCargando) return fbCargando;
+    fbCargando = import('./fb.js').then(m => {
+      FB = m;
+      const app = m.initializeApp(FB_CONFIG);
+      fbAuth = m.getAuth(app);
+      try { fbDb = m.initializeFirestore(app, { localCache: m.persistentLocalCache({ tabManager: m.persistentSingleTabManager() }) }); }
+      catch (e) { fbDb = m.initializeFirestore(app, {}); }
+      m.onAuthStateChanged(fbAuth, u => { alCambiarSesion(u).catch(e => console.warn('sesión', e)); });
+      m.getRedirectResult(fbAuth).catch(e => errCuenta(e));
+      return m;
+    }).catch(e => { fbCargando = null; throw e; });
+    return fbCargando;
+  }
+
+  /* ----- Sesión ----- */
+  async function alCambiarSesion(u) {
+    pararEscuchas();
+    if (!u) {
+      Object.assign(cuenta, { uid: null, nombre: '', correo: '', codigo: '' }); estadoCuenta = 'fuera';
+      try { localStorage.removeItem(KEY_CUENTA); } catch (e) {}
+      contactos = []; escribirJ(KEY_CONTACTOS, []); solicitudes = []; recibidas = []; enviadasContacto = [];
+      pintarCuenta(); return;
+    }
+    cuenta.uid = u.uid; cuenta.correo = u.email || '';
+    const ref = FB.doc(fbDb, 'usuarios', u.uid);
+    let snap = null;
+    try { snap = await FB.getDoc(ref); } catch (e) { snap = null; }
+    if (snap && snap.exists()) { const d = snap.data(); cuenta.nombre = d.nombre; cuenta.codigo = d.codigo; }
+    else if (snap || !cuenta.codigo) {
+      cuenta.nombre = (nombrePendiente || u.displayName || (u.email || '').split('@')[0] || 'Usuario').trim().slice(0, 30);
+      try {
+        cuenta.codigo = await crearCodigo(u.uid, cuenta.nombre);
+        await FB.setDoc(ref, { nombre: cuenta.nombre, codigo: cuenta.codigo, creado: FB.serverTimestamp() });
+      } catch (e) { errCuenta(e); }
+    }
+    estadoCuenta = 'ok';
+    escribirJ(KEY_CUENTA, { uid: cuenta.uid, nombre: cuenta.nombre, correo: cuenta.correo, codigo: cuenta.codigo });
+    escuchar(); pintarCuenta();
+  }
+  async function crearCodigo(uid, nombre) {
+    const base = (norm(nombre).toUpperCase().replace(/[^A-Z]/g, '') || 'CUADRE').slice(0, 5);
+    for (let i = 0; i < 8; i++) {
+      const codigo = `${base}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const ok = await FB.runTransaction(fbDb, async tx => {
+        const r = FB.doc(fbDb, 'codigos', codigo), s = await tx.get(r);
+        if (s.exists()) return false;
+        tx.set(r, { uid, nombre }); return true;
+      });
+      if (ok) return codigo;
+    }
+    throw new Error('No se pudo crear tu código. Intenta de nuevo.');
+  }
+  function errCuenta(e) {
+    const c = (e && e.code) || '', el = $('errCuenta');
+    const txt = {
+      'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de terminar.',
+      'auth/cancelled-popup-request': 'Cerraste la ventana de Google antes de terminar.',
+      'auth/network-request-failed': 'Sin conexión. Intenta cuando tengas internet.',
+      'auth/unauthorized-domain': 'Falta autorizar elvislg06.github.io en Firebase (Authentication → Configuración → Dominios autorizados).',
+      'permission-denied': 'Firebase rechazó el acceso: revisa las reglas de Firestore.'
+    }[c] || `No se pudo iniciar sesión${c ? ' (' + c + ')' : ''}.${c.startsWith('auth/') ? ' Prueba con «Usar correo y contraseña».' : ''}`;
+    if (el) el.textContent = txt;
+    if (!el || !$('hojaResp').classList.contains('on')) toast(txt);
+  }
+  function loginGoogle() {
+    $('errCuenta').textContent = '';
+    if (!FB) { $('errCuenta').textContent = 'Conectando… toca de nuevo en un segundo.'; cargarFB().catch(() => { $('errCuenta').textContent = 'Sin conexión. Intenta cuando tengas internet.'; }); return; }
+    const prov = new FB.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+    estadoCuenta = 'entrando'; pintarCuenta();
+    FB.signInWithPopup(fbAuth, prov).catch(e => {   // la ventana debe abrirse en el mismo toque (por eso Firebase ya está cargado)
+      estadoCuenta = 'fuera'; pintarCuenta();
+      if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) FB.signInWithRedirect(fbAuth, prov).catch(errCuenta);
+      else errCuenta(e);
+    });
+  }
+
+  /* ----- Escuchar cambios en vivo (contactos, deudas que te envían y respuestas a las tuyas) ----- */
+  function pararEscuchas() { while (escuchas.length) { try { escuchas.pop()(); } catch (e) {} } }
+  function escuchar() {
+    if (!FB || !cuenta.uid) return;
+    const { collection, query, where, onSnapshot } = FB, u = cuenta.uid, vinc = { de: {}, para: {} };
+    const alVinc = (lado, s) => {
+      vinc[lado] = {}; s.forEach(d => { vinc[lado][d.id] = d.data(); });
+      const todos = Object.entries(Object.assign({}, vinc.de, vinc.para));
+      contactos = todos.filter(([, v]) => v.estado === 'aceptado').map(([, v]) => v.de === u ? { uid: v.para, nombre: v.paraNombre } : { uid: v.de, nombre: v.deNombre })
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+      escribirJ(KEY_CONTACTOS, contactos);
+      solicitudes = todos.filter(([, v]) => v.estado === 'pendiente' && v.para === u).map(([id, v]) => ({ id, ...v }));
+      enviadasContacto = todos.filter(([, v]) => v.estado === 'pendiente' && v.de === u).map(([id, v]) => ({ id, ...v }));
+      pintarCuenta(); intentarMostrarComp();
+      if ($('deudas').classList.contains('on')) pintarDeudas();
+    };
+    const fallo = e => console.warn('escucha', e);
+    escuchas.push(onSnapshot(query(collection(fbDb, 'vinculos'), where('de', '==', u)), s => alVinc('de', s), fallo));
+    escuchas.push(onSnapshot(query(collection(fbDb, 'vinculos'), where('para', '==', u)), s => alVinc('para', s), fallo));
+    escuchas.push(onSnapshot(query(collection(fbDb, 'deudasComp'), where('para', '==', u), where('estado', '==', 'pendiente')), s => {
+      recibidas = []; s.forEach(d => { if (!aplicadas[d.id]) recibidas.push({ id: d.id, ...d.data() }); });
+      intentarMostrarComp();
+    }, fallo));
+    escuchas.push(onSnapshot(query(collection(fbDb, 'deudasComp'), where('de', '==', u), where('avisado', '==', false)), s => {
+      s.forEach(d => procesarRespuesta(d.id, d.data()));
+    }, fallo));
+  }
+  // La otra persona aceptó o rechazó una deuda que enviaste
+  function procesarRespuesta(sid, v) {
+    if (v.estado === 'pendiente') return;
+    const local = enviadas[sid];
+    if (local) {
+      if (v.estado === 'aceptada') {
+        deudas.forEach(d => { if (d.compartida && d.compartida.id === sid) d.compartida.estado = 'aceptada'; });
+        guardarDeudas();
+        infosComp.push({ ic: '✅', titulo: `${v.paraNombre} aceptó «${v.nombre}»`, texto: `${fmt(v.monto)} · ya está registrada en las dos apps.` });
+      } else if (v.estado === 'rechazada') {
+        revertirCompartida(sid);
+        infosComp.push({ ic: '✕', titulo: `${v.paraNombre} rechazó «${v.nombre}»`, texto: `${fmt(v.monto)} · se quitó de tus deudas para que no se registre.` });
+      }
+      delete enviadas[sid]; escribirJ(KEY_ENV, enviadas);
+      pintarDeudas(); pintarInicio(); intentarMostrarComp();
+    }
+    if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', sid), { avisado: true }).catch(() => {});
+  }
+  function enviarDeuda({ sid, para, paraNombre, tipo, nombre, monto }) {
+    const datos = { de: cuenta.uid, deNombre: cuenta.nombre, para, paraNombre, tipo, nombre, monto, estado: 'pendiente', avisado: false, creada: FB ? FB.serverTimestamp() : Date.now() };
+    const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', sid), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar la deuda: ' + (e.code || e.message)));
+    if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
+  }
+
+  /* ----- Ventana de avisos compartidos: aparece al momento (si no hay otra ventana abierta) ----- */
+  function itemsComp() {
+    const it = [];
+    solicitudes.forEach(v => it.push({ k: 'sol', v, titulo: `${v.deNombre} quiere agregarte como contacto`, texto: 'Así podrán compartir deudas entre ustedes.' }));
+    recibidas.forEach(v => {
+      const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';   // al revés para quien la recibe
+      const extra = textoCompensa({ nombre: v.deNombre, uid: v.de }, tipo, v.monto);
+      it.push({ k: 'deu', v, titulo: v.tipo === 'medeben' ? `${v.deNombre} registró que le debes ${fmt(v.monto)}` : `${v.deNombre} registró que te debe ${fmt(v.monto)}`,
+        texto: `«${v.nombre}»` + (extra ? ' · ' + extra : '') });
+    });
+    infosComp.forEach((v, i) => it.push({ k: 'info', i, ic: v.ic, titulo: v.titulo, texto: v.texto }));
+    return it;
+  }
+  let compMostrados = [];
+  var compCerradoSig = '';   // lo que había cuando cerraste la ventana: no se vuelve a abrir sola hasta que llegue algo nuevo
+  function sigComp() { return itemsComp().map(x => x.k + ':' + (x.v ? x.v.id : x.titulo)).join('|'); }
+  function intentarMostrarComp() {
+    const it = itemsComp(), abierta = hojaAbierta === $('hojaComp');
+    if (!it.length) { if (abierta) cerrarHoja(); return; }
+    if (!abierta && sigComp() === compCerradoSig) return;
+    if (hojaAbierta && !abierta) return;   // espera a que cierres la ventana que tienes abierta
+    compMostrados = it;
+    $('listaComp').innerHTML = it.map((x, n) => `
+      <div class="comp-card">
+        <b>${x.ic ? x.ic + ' ' : ''}${esc(x.titulo)}</b><small>${esc(x.texto)}</small>
+        <div class="acc${x.k === 'info' ? ' uno' : ''}">${x.k === 'info'
+          ? `<button class="ok" data-n="${n}" data-a="ok">Entendido</button>`
+          : `<button class="no" data-n="${n}" data-a="no">${x.k === 'sol' ? 'Ahora no' : 'Rechazar'}</button><button class="si" data-n="${n}" data-a="si">Aceptar</button>`}</div>
+      </div>`).join('');
+    if (!abierta) abrirHoja($('hojaComp'));
+  }
+  $('cerrarComp').onclick = () => { infosComp = []; cerrarHoja(); };   // lo no respondido queda en Datos → Cuenta
+  $('listaComp').addEventListener('click', e => {
+    const b = e.target.closest('button[data-n]'); if (!b) return;
+    const x = compMostrados[+b.dataset.n]; if (!x) return;
+    const si = b.dataset.a === 'si';
+    if (x.k === 'info') infosComp.splice(infosComp.indexOf(infosComp[x.i]), 1);
+    else if (x.k === 'sol') {
+      solicitudes = solicitudes.filter(s => s.id !== x.v.id);
+      const r = FB.doc(fbDb, 'vinculos', x.v.id);
+      (si ? FB.updateDoc(r, { estado: 'aceptado' }) : FB.deleteDoc(r)).catch(er => toast('No se pudo responder: ' + (er.code || er.message)));
+      if (si) toast(`${x.v.deNombre} ahora es tu contacto`);
+    } else if (x.k === 'deu') {
+      const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
+      if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
+        const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';
+        const res = registrarDeuda({ tipo, nombre: v.nombre, p: { nombre: v.deNombre, uid: v.de }, monto: v.monto, sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' } });
+        toast(res.pasos ? `Aceptada · se descontó ${fmt(res.usado)}` : 'Deuda aceptada');
+      } else if (!si) toast('Deuda rechazada. Se le avisará.');
+      aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
+      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
+        .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
+      pintarDeudas(); pintarInicio();
+    }
+    intentarMostrarComp();
+  });
+
+  /* ----- Sección «Cuenta» dentro de Datos ----- */
+  const icoGoogle = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
+  function pintarCuenta() {
+    const box = $('cuentaBox'); if (!box) return;
+    if (!cuenta.uid) {
+      box.innerHTML = `<span class="t">Cuenta</span><small>Inicia sesión para compartir deudas con tus contactos. Tus ingresos, gastos y metas siguen solo en tu celular.</small>
+        <button class="btn-google" id="btnGoogle">${estadoCuenta === 'entrando' ? 'Conectando…' : icoGoogle + ' Iniciar sesión con Google'}</button>
+        <button class="link" id="btnCorreo">Usar correo y contraseña</button>
+        <div class="error" id="errCuenta"></div>`;
+      return;
+    }
+    const filas = contactos.map(c => `<div class="contacto-fila"><span>👤 ${esc(c.nombre)}</span><span>conectado</span></div>`).join('') +
+      enviadasContacto.map(v => `<div class="contacto-fila"><span>👤 ${esc(v.paraNombre)}</span><span class="esp">esperando…</span></div>`).join('');
+    box.innerHTML = `<span class="t">Cuenta</span>
+      <div class="yo"><span class="av">${esc((cuenta.nombre || '?').charAt(0).toUpperCase())}</span><div><b>${esc(cuenta.nombre)}</b><small>${esc(cuenta.correo)}</small></div></div>
+      <div class="codigo"><div><small>Tu código</small><b>${esc(cuenta.codigo || '…')}</b></div><button class="link" id="btnCompartirCodigo" style="padding:0">Compartir</button></div>
+      <span class="t" style="margin-top:12px">Contactos</span>${filas || '<small>Aún no tienes contactos. Agrega a alguien con su código.</small>'}
+      <div class="acc-cuenta"><button class="link" id="btnAgregarContacto">+ Agregar contacto</button><button class="link salir" id="btnSalir">Cerrar sesión</button></div>
+      <div class="error" id="errCuenta"></div>`;
+  }
+  $('cuentaBox').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'btnGoogle') loginGoogle();
+    else if (b.id === 'btnCorreo') abrirCorreo(false);
+    else if (b.id === 'btnAgregarContacto') { $('coCodigo').value = ''; $('errContacto').textContent = ''; abrirHoja($('hojaContacto')); setTimeout(() => $('coCodigo').focus(), 300); }
+    else if (b.id === 'btnCompartirCodigo') {
+      const txt = `Agrégame en Cuadre con mi código: ${cuenta.codigo}`;
+      if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(cuenta.codigo).then(() => toast('Código copiado'));
+    } else if (b.id === 'btnSalir') { if (FB) FB.signOut(fbAuth); else alCambiarSesion(null); toast('Sesión cerrada. Tus datos siguen en tu celular.'); }
+  });
+  // Al abrir Datos se carga Firebase, para que la ventana de Google se abra al primer toque
+  $('abrirResp').addEventListener('click', () => { pintarCuenta(); cargarFB().catch(() => {}); });
+
+  /* ----- Entrar o crear cuenta con correo ----- */
+  let creandoCuenta = false;
+  function abrirCorreo(crear) {
+    creandoCuenta = crear;
+    $('tituloCorreo').textContent = crear ? 'Crear cuenta' : 'Entrar con correo';
+    $('campoNombreCuenta').hidden = !crear;
+    $('entrarCorreo').textContent = crear ? 'Crear cuenta' : 'Entrar';
+    $('alternarCorreo').textContent = crear ? '¿Ya tienes cuenta? Entrar' : '¿No tienes cuenta? Crear una';
+    $('cuClave').setAttribute('autocomplete', crear ? 'new-password' : 'current-password');
+    $('errCorreo').textContent = '';
+    if (hojaAbierta !== $('hojaCorreo')) { cerrarHoja(); setTimeout(() => abrirHoja($('hojaCorreo')), 280); }
+  }
+  $('alternarCorreo').onclick = () => abrirCorreo(!creandoCuenta);
+  $('cancelarCorreo').onclick = cerrarHoja;
+  $('olvideClave').onclick = async () => {
+    const c = $('cuCorreo').value.trim();
+    if (!c) { $('errCorreo').textContent = 'Escribe tu correo y vuelve a tocar «Olvidé mi contraseña».'; return; }
+    try { await cargarFB(); await FB.sendPasswordResetEmail(fbAuth, c); $('errCorreo').textContent = ''; toast('Te enviamos un correo para cambiar tu contraseña'); }
+    catch (e) { $('errCorreo').textContent = 'No se pudo enviar el correo' + (e.code ? ' (' + e.code + ')' : '') + '.'; }
+  };
+  $('hojaCorreo').addEventListener('submit', async e => {
+    e.preventDefault();
+    const correo = $('cuCorreo').value.trim(), clave = $('cuClave').value, nombre = $('cuNombre').value.trim();
+    const err = t => { $('errCorreo').textContent = t; };
+    if (creandoCuenta && !nombre) { err('Escribe tu nombre.'); return; }
+    if (!correo) { err('Escribe tu correo.'); return; }
+    if (clave.length < 6) { err('La contraseña debe tener al menos 6 caracteres.'); return; }
+    err('Conectando…');
+    try {
+      await cargarFB();
+      if (creandoCuenta) {
+        nombrePendiente = nombre;
+        const r = await FB.createUserWithEmailAndPassword(fbAuth, correo, clave);
+        FB.updateProfile(r.user, { displayName: nombre }).catch(() => {});
+      } else await FB.signInWithEmailAndPassword(fbAuth, correo, clave);
+      err(''); cerrarHoja(); toast('Sesión iniciada');
+    } catch (ex) {
+      const c = ex.code || '';
+      err({ 'auth/invalid-credential': 'Correo o contraseña incorrectos.', 'auth/wrong-password': 'Contraseña incorrecta.', 'auth/user-not-found': 'No hay una cuenta con ese correo.',
+        'auth/email-already-in-use': 'Ya existe una cuenta con ese correo: toca «Entrar».', 'auth/invalid-email': 'Ese correo no es válido.',
+        'auth/network-request-failed': 'Sin conexión. Intenta cuando tengas internet.', 'auth/operation-not-allowed': 'Falta activar «Correo electrónico/contraseña» en Firebase.' }[c]
+        || `No se pudo${c ? ' (' + c + ')' : ''}.`);
+    }
+  });
+
+  /* ----- Agregar contacto con su código ----- */
+  $('cancelarContacto').onclick = cerrarHoja;
+  $('hojaContacto').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = t => { $('errContacto').textContent = t; };
+    const codigo = $('coCodigo').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!codigo) { err('Escribe el código de tu contacto.'); return; }
+    if (codigo === cuenta.codigo) { err('Ese es tu propio código.'); return; }
+    err('Buscando…');
+    try {
+      await cargarFB();
+      const s = await FB.getDoc(FB.doc(fbDb, 'codigos', codigo));
+      if (!s.exists()) { err('No encontramos ese código. Revisa que esté bien escrito.'); return; }
+      const otro = s.data();
+      if (otro.uid === cuenta.uid) { err('Ese es tu propio código.'); return; }
+      const id = [cuenta.uid, otro.uid].sort().join('_'), ref = FB.doc(fbDb, 'vinculos', id);
+      let v = null; try { const vs = await FB.getDoc(ref); v = vs.exists() ? vs.data() : null; } catch (x) { v = null; }
+      if (v && v.estado === 'aceptado') { err(`${otro.nombre} ya es tu contacto.`); return; }
+      if (v && v.para === cuenta.uid) { await FB.updateDoc(ref, { estado: 'aceptado' }); err(''); cerrarHoja(); toast(`${otro.nombre} ahora es tu contacto`); return; }
+      if (v) { err(`Ya le enviaste una solicitud a ${otro.nombre}.`); return; }
+      await FB.setDoc(ref, { de: cuenta.uid, para: otro.uid, deNombre: cuenta.nombre, paraNombre: otro.nombre, estado: 'pendiente', creado: FB.serverTimestamp() });
+      err(''); cerrarHoja(); toast(`Solicitud enviada a ${otro.nombre}`);
+    } catch (ex) { err('No se pudo agregar' + (ex.code ? ' (' + ex.code + ')' : '') + '. Revisa tu conexión.'); }
+  });
+
+  // Si ya tenías sesión, se conecta solo al abrir la app (si no hay internet, sigue todo igual)
+  if (cuenta.uid) setTimeout(() => cargarFB().catch(() => {}), 1200);
+  // Solo en pruebas locales: simular respuestas de Firebase
+  if (location.hostname === 'localhost') window.__prueba = { procesarRespuesta, recibir: v => { recibidas.push(v); intentarMostrarComp(); } };
+  pintarCuenta();
 
   /* =================== GUÍA =================== */
   $('abrirGuia').onclick = () => { $('hojaGuia').querySelector('.scroll').scrollTop = 0; abrirHoja($('hojaGuia')); };
