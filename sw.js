@@ -7,7 +7,7 @@
 const VERSION = 'cuadre-v32';
 const PREFIJO = VERSION.replace(/\d+$/, '');   // solo se borran copias viejas de ESTA app
 const OTRAS = ['/prueba/'];                     // carpetas con otra app (versión de prueba): no tocarlas
-const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fb.js'];
 const MARCA = 'name="wyt-app"';
 
 self.addEventListener('install', e => {
