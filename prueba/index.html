@@ -897,6 +897,8 @@
   .contacto-fila .esp { color: #A8730F !important; }
   .cuenta .acc-cuenta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   .cuenta .salir { color: var(--muted); }
+  .por-responder { width: 100%; border: 0; border-radius: 14px; background: var(--oro-soft); color: var(--oro-txt); font-family: inherit; font-size: 14px; font-weight: 600; padding: 12px 14px; margin-bottom: 12px; text-align: left; display: flex; justify-content: space-between; gap: 10px; }
+  .por-responder:active { filter: brightness(.96); }
   .comp-card { background: var(--bg); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
   .comp-card b { display: block; font-size: 15px; line-height: 1.35; }
   .comp-card small { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
@@ -1124,6 +1126,7 @@
       <button class="pill medeben" data-dt="medeben">Me deben</button>
       <button class="pill debo" data-dt="debo">Debo</button>
     </div>
+    <button class="por-responder" id="porResponder" hidden></button>
     <div class="lista-deudas" id="listaDeudas"></div>
   </section>
 
@@ -2268,10 +2271,12 @@
   });
 
   // Punto rojo en el inicio: cuántas deudas activas vencen hoy o están vencidas
-  function actualizarPunto() {   // sin fechas de pago ya no hay deudas "vencidas"
-    const n = 0;
+  function actualizarPunto() {   // número rojo = solicitudes compartidas que esperan tu respuesta
+    let n = 0; try { n = porResponder(); } catch (e) { n = 0; }
     const el = $('puntoDeudas'); el.hidden = !n; el.textContent = n;
-    $('abrirDeudas').setAttribute('aria-label', n ? `Deudas, ${n} por cobrar o pagar hoy o vencidas` : 'Deudas');
+    $('abrirDeudas').setAttribute('aria-label', n ? `Deudas, ${n} solicitud${n === 1 ? '' : 'es'} por responder` : 'Deudas');
+    const b = $('porResponder');
+    if (b) { b.hidden = !n; b.innerHTML = `<span>🔔 Tienes ${n} solicitud${n === 1 ? '' : 'es'} por responder</span><span>Ver ›</span>`; }
   }
   function pintarDeudas() {
     actualizarPunto();
@@ -2539,11 +2544,24 @@
     $('btnSaldar').textContent = debo ? '✓ Ya pagué' : '✓ Ya me pagaron';
     $('btnSaldar').className = 'btn full ' + (debo ? 'rojo' : 'verde');
     $('btnBorrarDeuda').textContent = cerrada ? 'Quitar del historial' : 'Eliminar';
-    const pendC = d.compartida && d.compartida.pend;
-    if (pendC) {   // hay un cambio esperando confirmación: no se puede hacer otro hasta que respondan
-      $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando a ${esc(nombreContacto(d.compartida.con, d.persona))}: ${esc(textoAccion(pendC.accion, pendC.monto))}.</div>`);
+    const pendC = d.compartida && d.compartida.pend, esperaAlta = d.compartida && d.compartida.estado === 'pendiente' && d.compartida.rol === 'yo';
+    if ((pendC || esperaAlta) && !cerrada) {   // esperando respuesta: no se puede hacer otro cambio, pero sí cancelar
+      const quien = esc(nombreContacto(d.compartida.con, d.persona));
+      $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ ${pendC ? `Esperando a ${quien}: ${esc(textoAccion(pendC.accion, pendC.monto))}.` : `Esperando que ${quien} acepte esta deuda.`}
+        <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
       $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true;
-    } else $('btnBorrarDeuda').hidden = false;
+      $('btnCancelarSol').onclick = () => cancelarSolicitud(d);
+    } else {
+      $('btnBorrarDeuda').hidden = false;
+      // Descuento hecho por una deuda que enviaste y aún no aceptan: también se puede cancelar
+      const sidAb = (d.abonos || []).map(a => a.sid).find(x => x && enviadas[x] && enviadas[x].estado === 'pendiente');
+      if (sidAb && !cerrada) {
+        const e = enviadas[sidAb];
+        $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(e.conNombre)} acepte «${esc(e.nombre)}» (${fmt(e.monto)}), que se descontó aquí.
+          <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
+        $('btnCancelarSol').onclick = () => cancelarEnviada(sidAb);
+      }
+    }
     detallePaso(1);
     abrirHoja($('hojaDeuda'));
   }
@@ -3955,6 +3973,29 @@
     guardar(movs); guardarDeudas();
   }
 
+  // Cuántas solicitudes esperan tu respuesta (deudas, cambios y contactos)
+  function porResponder() { return recibidas.length + solicitudes.length; }
+  // Abre la ventana de solicitudes aunque la hayas cerrado antes
+  function verPorResponder() { compCerradoSig = ''; intentarMostrarComp(); }
+  function cancelarEnviada(sid) {
+    revertirCompartida(sid); delete enviadas[sid]; escribirJ(KEY_ENV, enviadas);
+    const enviar = () => FB.updateDoc(FB.doc(fbDb, 'deudasComp', sid), { estado: 'cancelada', avisado: true }).catch(() => {});
+    if (FB) enviar(); else cargarFB().then(enviar).catch(() => {});
+    cerrarHoja(); pintarDeudas(); pintarInicio(); toast('Solicitud cancelada');
+  }
+  // Quien envió una solicitud puede cancelarla mientras la otra persona no responda
+  function cancelarSolicitud(d) {
+    const c = d.compartida; if (!c) return;
+    let id;
+    if (c.pend) { id = c.pend.id; delete c.pend; guardarDeudas(); toast('Solicitud cancelada'); }
+    else if (c.estado === 'pendiente') { id = c.id; revertirCompartida(c.id); delete enviadas[c.id]; escribirJ(KEY_ENV, enviadas); toast('Deuda cancelada y quitada'); }
+    if (id) {
+      const enviar = () => FB.updateDoc(FB.doc(fbDb, 'deudasComp', id), { estado: 'cancelada', avisado: true }).catch(() => {});
+      if (FB) enviar(); else cargarFB().then(enviar).catch(() => {});
+    }
+    cerrarHoja(); pintarDeudas(); pintarInicio();
+  }
+
   /* ----- Ventana de avisos compartidos: aparece al momento (si no hay otra ventana abierta) ----- */
   function itemsComp() {
     const it = [];
@@ -3980,6 +4021,7 @@
   var compCerradoSig = '';   // lo que había cuando cerraste la ventana: no se vuelve a abrir sola hasta que llegue algo nuevo
   function sigComp() { return itemsComp().map(x => x.k + ':' + (x.v ? x.v.id : x.titulo)).join('|'); }
   function intentarMostrarComp() {
+    actualizarPunto();
     const it = itemsComp(), abierta = hojaAbierta === $('hojaComp');
     if (!it.length) { if (abierta) cerrarHoja(); return; }
     if (!abierta && sigComp() === compCerradoSig) return;
@@ -3994,7 +4036,8 @@
       </div>`).join('');
     if (!abierta) abrirHoja($('hojaComp'));
   }
-  $('cerrarComp').onclick = () => { infosComp = []; cerrarHoja(); };   // lo no respondido queda en Datos → Cuenta
+  $('cerrarComp').onclick = () => { infosComp = []; cerrarHoja(); };
+  $('porResponder').onclick = () => verPorResponder();   // lo no respondido queda en Datos → Cuenta
   $('listaComp').addEventListener('click', e => {
     const b = e.target.closest('button[data-n]'); if (!b) return;
     const x = compMostrados[+b.dataset.n]; if (!x) return;
