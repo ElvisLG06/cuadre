@@ -896,6 +896,9 @@
   .contacto-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 14px; }
   .contacto-fila span:last-child { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
   .contacto-fila .esp { color: #A8730F !important; }
+  .cuenta .noti { width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 0; background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 600; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .cuenta .noti small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .cuenta .noti.on { background: transparent; border: 1.5px solid var(--surface-2); }
   .cuenta .acc-cuenta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   .cuenta .salir { color: var(--muted); }
   .por-responder { width: 100%; border: 0; border-radius: 14px; background: var(--oro-soft); color: var(--oro-txt); font-family: inherit; font-size: 14px; font-weight: 600; padding: 12px 14px; margin: 16px 0 0; flex-shrink: 0; text-align: left; display: flex; justify-content: space-between; gap: 10px; }
@@ -3998,6 +4001,7 @@
   function pararEscuchas() { while (escuchas.length) { try { escuchas.pop()(); } catch (e) {} } }
   function escuchar() {
     if (!FB || !cuenta.uid) return;
+    sincronizarPush();
     const { collection, query, where, onSnapshot } = FB, u = cuenta.uid, vinc = { de: {}, para: {} };
     const alVinc = (lado, s) => {
       vinc[lado] = {}; s.forEach(d => { vinc[lado][d.id] = d.data(); });
@@ -4065,7 +4069,8 @@
   }
   function enviarDeuda({ sid, para, paraNombre, tipo, nombre, monto }) {
     const datos = { de: cuenta.uid, deNombre: cuenta.nombre, para, paraNombre, tipo, nombre, monto, estado: 'pendiente', avisado: false, creada: FB ? FB.serverTimestamp() : Date.now() };
-    const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', sid), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar la deuda: ' + (e.code || e.message)));
+    const enviar = () => { FB.setDoc(FB.doc(fbDb, 'deudasComp', sid), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar la deuda: ' + (e.code || e.message)));
+      avisarPush(para, `${tipo === 'debo' ? 'Dice que te debe' : 'Dice que le debes'} ${fmt(monto)} · «${nombre}». Toca para aceptar o rechazar.`); };
     if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
   }
 
@@ -4080,7 +4085,8 @@
     c.pend = { id, accion: acc, monto: m, gastado: gastado != null ? gastado : null, pago: pago || 'Efectivo' }; guardarDeudas();
     const datos = { clase: 'accion', accion: acc, sid: c.id, de: cuenta.uid, deNombre: cuenta.nombre, para: c.con, paraNombre: quien,
       tipoDeuda: d.tipo, nombre: d.nombre, monto: m, estado: 'pendiente', avisado: false };
-    const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar: ' + (e.code || e.message)));
+    const enviar = () => { FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar: ' + (e.code || e.message)));
+      avisarPush(c.con, `Te pide confirmar un cambio en «${d.nombre}».`); };
     if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
     cerrarHoja(); pintarDeudas();
     toast(`Se envió a ${quien} para que lo confirme`);
@@ -4134,7 +4140,8 @@
     const id = idCompartida();
     d.vinculando = { id, con: c.uid }; guardarDeudas();
     const datos = { clase: 'vincular', de: cuenta.uid, deNombre: cuenta.nombre, para: c.uid, paraNombre: c.real || c.nombre, tipo: d.tipo, nombre: d.nombre, monto: pendienteDe(d), estado: 'pendiente', avisado: false };
-    const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(er => toast('No se pudo enviar: ' + (er.code || er.message)));
+    const enviar = () => { FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(er => toast('No se pudo enviar: ' + (er.code || er.message)));
+      avisarPush(c.uid, `Quiere compartir contigo «${d.nombre}»: ${d.tipo === 'medeben' ? 'dice que le debes' : 'dice que te debe'} ${fmt(pendienteDe(d))}.`); };
     if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
     cerrarHoja(); pintarDeudas(); toast(`Se envió a ${c.nombre} para que lo acepte`);
   });
@@ -4224,7 +4231,7 @@
       solicitudes = solicitudes.filter(s => s.id !== x.v.id);
       const r = FB.doc(fbDb, 'vinculos', x.v.id);
       (si ? FB.updateDoc(r, { estado: 'aceptado' }) : FB.deleteDoc(r)).catch(er => toast('No se pudo responder: ' + (er.code || er.message)));
-      if (si) toast(`${x.v.deNombre} ahora es tu contacto`);
+      if (si) { toast(`${x.v.deNombre} ahora es tu contacto`); avisar(x.v.de, 'Aceptó tu solicitud de contacto.'); }
     } else if (x.k === 'vin') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
       if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
@@ -4235,6 +4242,7 @@
       aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
       if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
         .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
+      avisar(v.de, `${si ? '✅ Aceptó' : '✕ No aceptó'} «${v.nombre}».`);
       pintarDeudas(); pintarInicio();
     } else if (x.k === 'acc') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
@@ -4246,6 +4254,7 @@
       aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
       if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
         .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
+      avisar(v.de, `${si ? '✅ Aceptó' : '✕ No aceptó'} «${v.nombre}».`);
       pintarDeudas(); pintarInicio();
     } else if (x.k === 'deu') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
@@ -4257,6 +4266,7 @@
       aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
       if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
         .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
+      avisar(v.de, `${si ? '✅ Aceptó' : '✕ No aceptó'} «${v.nombre}».`);
       pintarDeudas(); pintarInicio();
     }
     intentarMostrarComp();
@@ -4264,6 +4274,76 @@
 
   /* ----- Sección «Cuenta» dentro de Datos ----- */
   const icoGoogle = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
+  /* ----- Notificaciones (avisos con la app cerrada) -----
+     El iPhone da una "dirección" para avisarle; se guarda en Firebase (push/{uid}). Cuando le envías algo a un contacto,
+     tu app le pide al mensajero (Cloudflare) que avise a las direcciones de esa persona. */
+  const AVISOS_URL = '';
+  const VAPID_PUB = 'BJ9NcbBp0gLrEkICuk3s3fVR1IZSEyqwzQQYZxQhmlnUMbOJjldcSLJNnlqfVsGh5-ieUZw9qDotat6ISSWbuQg';
+  const KEY_PUSH = 'cuadre_push_v1';
+  const llaveSub = sub => { let h = 2166136261; for (const ch of sub.endpoint) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return 'd' + (h >>> 0).toString(36); };
+  const pushSoportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  function pushEstado() {
+    if (!pushSoportado()) return 'nosoporta';
+    if (Notification.permission === 'denied') return 'bloqueadas';
+    return Notification.permission === 'granted' && leerJ(KEY_PUSH, {}).uid === cuenta.uid ? 'activas' : 'apagadas';
+  }
+  async function guardarSub(sub) {
+    await cargarFB();
+    const j = sub.toJSON();
+    await FB.setDoc(FB.doc(fbDb, 'push', cuenta.uid), { subs: { [llaveSub(sub)]: { endpoint: j.endpoint, keys: j.keys } } }, { merge: true });
+    escribirJ(KEY_PUSH, { uid: cuenta.uid, k: llaveSub(sub) });
+  }
+  async function activarPush() {
+    if (!pushSoportado()) return;
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { pintarCuenta(); if (p === 'denied') toast('Las bloqueaste. Puedes activarlas en Ajustes → Notificaciones → Cuadre.'); return; }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID_PUB });
+      await guardarSub(sub);
+      toast('🔔 Notificaciones activadas');
+    } catch (e) { toast('No se pudieron activar: ' + (e.code || e.message)); }
+    pintarCuenta();
+  }
+  // Al conectarse: si ya habías dado permiso, se renueva la dirección (el iPhone a veces la cambia)
+  async function sincronizarPush() {
+    try {
+      if (!pushSoportado() || Notification.permission !== 'granted' || !cuenta.uid) return;
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID_PUB });
+      await guardarSub(sub); pintarCuenta();
+    } catch (e) {}
+  }
+  // Al cerrar sesión: este iPhone deja de recibir los avisos de esa cuenta
+  async function quitarPush() {
+    try {
+      const g = leerJ(KEY_PUSH, {}); if (!g.uid || !FB) return;
+      const ref = FB.doc(fbDb, 'push', g.uid), s = await FB.getDoc(ref);
+      const subs = (s.exists() && s.data().subs) || {}; delete subs[g.k];
+      await FB.setDoc(ref, { subs });
+    } catch (e) {}
+    try { localStorage.removeItem(KEY_PUSH); } catch (e) {}
+  }
+  // Avisar a un contacto (si no hay mensajero configurado o falla, no pasa nada: igual lo verá al abrir la app)
+  async function avisarPush(uid, texto) {
+    try {
+      if (!AVISOS_URL || !uid || !FB || !fbAuth.currentUser) return;
+      const s = await FB.getDoc(FB.doc(fbDb, 'push', uid));
+      const subs = Object.values((s.exists() && s.data().subs) || {});
+      if (!subs.length) return;
+      const token = await fbAuth.currentUser.getIdToken();
+      await fetch(AVISOS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ subs, titulo: cuenta.nombre, texto }) });
+    } catch (e) {}
+  }
+  const avisar = (uid, texto) => { if (FB) avisarPush(uid, texto); else cargarFB().then(() => avisarPush(uid, texto)).catch(() => {}); };
+  function filaNoti() {
+    const e = pushEstado();
+    if (e === 'activas') return `<div class="noti on">🔔 Notificaciones activadas<span>✓</span></div>`;
+    if (e === 'bloqueadas') return `<div class="noti">🔕 Notificaciones bloqueadas<small>Actívalas en Ajustes → Notificaciones → Cuadre</small></div>`;
+    if (e === 'nosoporta') return `<div class="noti">🔔 Notificaciones<small>Abre Cuadre desde el ícono de tu pantalla de inicio para activarlas (iOS 16.4 o más nuevo).</small></div>`;
+    return `<button class="noti" id="btnNoti"><span>🔔 Activar notificaciones<small>Te avisa cuando alguien te envía o responde una deuda, aunque la app esté cerrada.</small></span><span>›</span></button>`;
+  }
+
   function pintarCuenta() {
     const box = $('cuentaBox'); if (!box) return;
     if (!cuenta.uid) {
@@ -4278,6 +4358,7 @@
     box.innerHTML = `<span class="t">Cuenta</span>
       <div class="yo"><span class="av">${esc((cuenta.nombre || '?').charAt(0).toUpperCase())}</span><div><b>${esc(cuenta.nombre)}</b><small>${esc(cuenta.correo)}</small></div></div>
       <div class="codigo"><div><small>Tu código</small><b>${esc(cuenta.codigo || '…')}</b></div><button class="link" id="btnCompartirCodigo" style="padding:0">Compartir</button></div>
+      ${filaNoti()}
       <span class="t" style="margin-top:12px">Contactos</span>${filas || '<small>Aún no tienes contactos. Agrega a alguien con su código.</small>'}
       <div class="acc-cuenta"><button class="link" id="btnAgregarContacto">+ Agregar contacto</button><button class="link salir" id="btnSalir">Cerrar sesión</button></div>
       <div class="error" id="errCuenta"></div>`;
@@ -4287,12 +4368,13 @@
     if (b.dataset.apodo) { abrirApodo(b.dataset.apodo); return; }
     if (b.id === 'btnGoogle') loginGoogle();
     else if (b.id === 'btnCorreo') abrirCorreo(false);
+    else if (b.id === 'btnNoti') activarPush();
     else if (b.id === 'btnAgregarContacto') { $('coCodigo').value = ''; $('errContacto').textContent = ''; abrirHoja($('hojaContacto')); setTimeout(() => $('coCodigo').focus(), 300); }
     else if (b.id === 'btnCompartirCodigo') {
       const txt = `Agrégame en Cuadre con mi código: ${cuenta.codigo}`;
       if (navigator.share) navigator.share({ text: txt }).catch(() => {});
       else if (navigator.clipboard) navigator.clipboard.writeText(cuenta.codigo).then(() => toast('Código copiado'));
-    } else if (b.id === 'btnSalir') { if (FB) FB.signOut(fbAuth); else alCambiarSesion(null); toast('Sesión cerrada. Tus datos siguen en tu celular.'); }
+    } else if (b.id === 'btnSalir') { if (FB) quitarPush().finally(() => FB.signOut(fbAuth)); else alCambiarSesion(null); toast('Sesión cerrada. Tus datos siguen en tu celular.'); }
   });
   // Al abrir Datos se carga Firebase, para que la ventana de Google se abra al primer toque
   $('abrirResp').addEventListener('click', () => { pintarCuenta(); cargarFB().catch(() => {}); });
@@ -4404,9 +4486,10 @@
       const id = [cuenta.uid, otro.uid].sort().join('_'), ref = FB.doc(fbDb, 'vinculos', id);
       let v = null; try { const vs = await FB.getDoc(ref); v = vs.exists() ? vs.data() : null; } catch (x) { v = null; }
       if (v && v.estado === 'aceptado') { err(`${otro.nombre} ya es tu contacto.`); return; }
-      if (v && v.para === cuenta.uid) { await FB.updateDoc(ref, { estado: 'aceptado' }); err(''); cerrarHoja(); toast(`${otro.nombre} ahora es tu contacto`); return; }
+      if (v && v.para === cuenta.uid) { await FB.updateDoc(ref, { estado: 'aceptado' }); avisarPush(otro.uid, 'Aceptó tu solicitud de contacto.'); err(''); cerrarHoja(); toast(`${otro.nombre} ahora es tu contacto`); return; }
       if (v) { err(`Ya le enviaste una solicitud a ${otro.nombre}.`); return; }
       await FB.setDoc(ref, { de: cuenta.uid, para: otro.uid, deNombre: cuenta.nombre, paraNombre: otro.nombre, estado: 'pendiente', creado: FB.serverTimestamp() });
+      avisarPush(otro.uid, 'Quiere agregarte como contacto en Cuadre.');
       err(''); cerrarHoja(); toast(`Solicitud enviada a ${otro.nombre}`);
     } catch (ex) { err('No se pudo agregar' + (ex.code ? ' (' + ex.code + ')' : '') + '. Revisa tu conexión.'); }
   });

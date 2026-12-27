@@ -56,3 +56,19 @@ self.addEventListener('fetch', e => {
     return (await cache.match(req, { ignoreSearch: true })) || fetch(req);
   })());
 });
+
+// Notificaciones: el mensajero manda {titulo, texto}; el iPhone exige mostrar siempre una
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { texto: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Cuadre', { body: d.texto || 'Tienes algo nuevo en Cuadre', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'cuadre-' + Date.now() }));
+});
+// Al tocarla: abrir la app (o traerla al frente si ya estaba abierta)
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const app = abiertas.find(c => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
+    if (app) return app.focus();
+    return self.clients.openWindow(self.registration.scope);
+  })());
+});
