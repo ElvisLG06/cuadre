@@ -632,16 +632,17 @@
   .btn.full { width: 100%; }
 
   /* ---------- Aviso de nueva versión ---------- */
-  .update {
-    position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-bottom) + 14px); z-index: 30;
-    background: var(--surface-2); border-radius: 16px; padding: 12px 12px 12px 16px;
-    display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
-    transform: translateY(calc(100% + var(--safe-bottom) + 40px)); opacity: 0; visibility: hidden;
-    transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s, visibility 0s .35s;
+  .update {   /* pantalla completa: hay que actualizar para seguir */
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 120; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: calc(var(--safe-top) + 24px) 32px calc(var(--safe-bottom) + 24px); text-align: center;
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s;
   }
-  .update.on { transform: translateY(0); opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s; }
-  .update span { flex: 1; font-size: 15px; }
-  .update button { border: 0; border-radius: 10px; background: var(--green); color: #fff; font-size: 15px; font-weight: 600; padding: 10px 14px; }
+  .update.on { opacity: 1; visibility: visible; transition: opacity .3s; }
+  .update .ico { font-size: 54px; line-height: 1; margin-bottom: 4px; }
+  .update h2 { margin: 0; font-size: 24px; }
+  .update p { margin: 0 0 10px; color: var(--muted); font-size: 15px; line-height: 1.45; max-width: 300px; }
+  .update button { border: 0; border-radius: 14px; background: var(--green); color: #fff; font-size: 17px; font-weight: 700; padding: 15px 0; width: 100%; max-width: 300px; }
 
   /* ---------- Animación de entrada ---------- */
   #splash {
@@ -687,7 +688,6 @@
   .velo { background: rgba(21,23,28,.32); }
   .toast { background: #15171C; color: #fff; box-shadow: 0 8px 24px rgba(21,23,28,.25); }
   .toast button { color: #8FE39A; }
-  .update { background: #15171C; color: #fff; box-shadow: 0 10px 30px rgba(21,23,28,.3); }
   .update button, .btn.verde, .pill.ingreso, .pill.medeben, .ok-c, .meta-card.activa .rank { background: var(--green-btn); }
   .chips.ingreso .chip.on { background: var(--green-btn); border-color: var(--green-btn); }
   .btn.rojo, .pill.gasto, .pill.debo, .over-c, .punto { background: var(--red-btn); }
@@ -844,7 +844,7 @@
   html.oscuro .campo input[type="date"] { color-scheme: dark; }
   html.oscuro .aviso { color: #F5A9A2; }
   html.oscuro .velo { background: rgba(0,0,0,.55); }
-  html.oscuro .toast, html.oscuro .update { background: #2F3642; color: #EEF0F3; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  html.oscuro .toast { background: #2F3642; color: #EEF0F3; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
   html.oscuro .guia .cuerpo { color: #C4C9D4; }
   html.oscuro .ppto-msg.warn, html.oscuro .item.deuda .persona .vence.hoy { color: #E8B23D; }
   html.oscuro .logradas-t { color: #D9B64A; }
@@ -1328,6 +1328,13 @@
       <span>Monto ($)</span>
       <input id="dMonto" type="text" inputmode="decimal" placeholder="0.00" enterkeyhint="done">
     </label>
+    <label class="campo" id="campoDPago" hidden>
+      <span>¿Con qué le prestaste?</span>
+      <div class="select-wrap">
+        <select id="dPago"></select>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </label>
     <div class="info-deuda" id="infoDeuda"></div>
     <div class="aviso ok" id="infoCompensa" hidden></div>
     <div class="error" id="errDeuda"></div>
@@ -1349,6 +1356,13 @@
         <input id="dGastado" type="text" inputmode="decimal" placeholder="0.00" enterkeyhint="done">
       </label>
       <small class="pista-nombre" id="pistaGasto"></small>
+      <label class="campo" style="margin-top:12px">
+        <span>¿Con qué le pagaste?</span>
+        <div class="select-wrap">
+        <select id="dGastPago"></select>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      </label>
       <div class="error" id="errGasto" style="margin-top:6px"></div>
       <div class="botones">
         <button type="button" class="btn sec" id="btnCancelarGasto">Cancelar</button>
@@ -1453,6 +1467,13 @@
       </div>
       <button type="button" class="btn sec full" id="btnCerrarMeta">Cerrar</button>
     </div>
+    <label class="campo" id="campoMetaPago" hidden>
+      <span>¿Con qué lo pagaste?</span>
+      <div class="select-wrap">
+        <select id="mPago"></select>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </label>
     <div class="botones" id="detMetaPaso2" hidden>
       <button type="button" class="btn sec" id="btnCancelarMeta2">Cancelar</button>
       <button type="button" class="btn rojo" id="btnConfirmarMeta2">Sí, eliminar</button>
@@ -1601,10 +1622,12 @@
       <input id="apNombre" type="text" maxlength="30" placeholder="Ej. Gaby" enterkeyhint="done">
     </label>
     <p class="det" id="apReal"></p>
-    <div class="botones">
+    <div class="aviso" id="apAviso" hidden></div>
+    <div class="botones" id="apBotones">
       <button type="button" class="btn sec" id="cancelarApodo">Cancelar</button>
       <button type="submit" class="btn verde">Guardar</button>
     </div>
+    <button type="button" class="btn sec full borrar-deuda" id="quitarContacto" style="margin-top:10px">Quitar contacto</button>
   </form>
 
   <!-- ========== HOJA: VINCULAR DEUDA A CONTACTO ========== -->
@@ -1635,8 +1658,10 @@
 
   <div class="toast" id="toast">Movimiento eliminado</div>
 
-  <div class="update" id="avisoUpdate">
-    <span>Nueva versión disponible</span>
+  <div class="update" id="avisoUpdate" role="dialog" aria-modal="true">
+    <div class="ico">✨</div>
+    <h2>Nueva versión disponible</h2>
+    <p>Para seguir usando la app, actualízala. Tus datos no se borran.</p>
     <button id="btnUpdate">Actualizar</button>
   </div>
 
@@ -2155,14 +2180,14 @@
   }
   document.querySelectorAll('.pill[data-tipo]').forEach(b => b.onclick = () => abrirForm(b.dataset.tipo, null));
   // Tipos de pago: los tuyos + «Crédito de …» si ya elegiste a quién le transfieres
-  function llenarPagos(sel) {
+  function opcionesPago(el, sel) {
     const ops = catsData.pagos.map(p => [p.nombre, p.nombre]);
     if (receptor) ops.push([CREDITO, `Crédito de ${receptor}`]);
     if (sel && !ops.some(o => o[0] === sel)) ops.push([sel, sel === CREDITO ? `Crédito de ${aQuien()}` : sel]);
-    $('inPago').innerHTML = ops.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-    $('inPago').value = sel || 'Efectivo';
-    pistaPago();
+    el.innerHTML = ops.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+    el.value = sel || 'Efectivo';
   }
+  function llenarPagos(sel) { opcionesPago($('inPago'), sel); pistaPago(); }
   function pistaPago() {
     $('pistaPago').textContent = $('inPago').value === CREDITO ? `No se resta de tu ganancia: se descuenta de lo que le transferiste a ${aQuien()}.` : '';
   }
@@ -2229,7 +2254,7 @@
       if (dia !== isoDia(Date.now())) toast('Guardado el ' + new Date(fecha).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }).replace('.', ''));
     }
     guardar(movs); editId = null;
-    if (!celebrarMetas(completasAntes)) vibrar(1);
+    celebrarMetas(completasAntes);
     cerrarHoja();
     pintarInicio();
     if ($('movimientos').classList.contains('on')) pintarLista();
@@ -2395,6 +2420,7 @@
       : 'Se registrará como gasto (Deuda) en Movimientos. Cuando te paguen, se registrará como ingreso.';
     $('guardarDeuda').className = 'btn ' + (debo ? 'rojo' : 'verde');
     $('dNombre').value = ''; $('dPersona').value = ''; $('dMonto').value = ''; $('errDeuda').textContent = '';
+    $('campoDPago').hidden = debo; opcionesPago($('dPago'), 'Efectivo');
     llenarPersonas(); pintarCompensa();
     abrirHoja($('hojaDeudaForm'));
   });
@@ -2492,7 +2518,8 @@
      Si ya hay deuda en sentido contrario con esa persona, se descuenta (cruce de cuentas, sin ingresos ni gastos nuevos).
      Si sobra, se cierra esa deuda y se crea otra por el resto. Con «sid» (deuda compartida) todo queda marcado
      para poder deshacerlo si la otra persona la rechaza. */
-  function registrarDeuda({ tipo, nombre, p, monto, sid, compartida, sinCruce }) {
+  function registrarDeuda({ tipo, nombre, p, monto, sid, compartida, sinCruce, pago }) {
+    const conPago = o => (pago && pago !== 'Efectivo' ? Object.assign(o, { pago }) : o);
     const ahora = Date.now(), plan = sinCruce ? { pasos: [], resto: r2(monto) } : planCompensa(p, tipo, monto);
     const tag = o => (sid ? Object.assign(o, { sid }) : o);
     plan.pasos.forEach(({ d, usa, cierra }) => {
@@ -2512,7 +2539,7 @@
     if (misma) {   // ya hay deuda en el mismo sentido: se suma y queda en el historial
       misma.monto = r2(misma.monto + plan.resto);
       misma.sumas = (misma.sumas || []).concat(tag({ monto: plan.resto, fecha: ahora, nombre }));
-      if (tipo === 'medeben') movs.push(tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${p.nombre}`, monto: plan.resto, fecha: ahora, deudaId: misma.id }));
+      if (tipo === 'medeben') movs.push(conPago(tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${p.nombre}`, monto: plan.resto, fecha: ahora, deudaId: misma.id })));
       sumada = misma;
     } else if (plan.resto > 0) {
       nueva = { id: nuevoId(), tipo, estado: 'activa', nombre, persona: p.nombre, monto: plan.resto, fecha: ahora };
@@ -2520,7 +2547,7 @@
       if (p.uid) nueva.contacto = p.uid;
       if (compartida) nueva.compartida = compartida;
       if (tipo === 'medeben') {
-        const mov = tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${p.nombre}`, monto: plan.resto, fecha: ahora, deudaId: nueva.id });
+        const mov = conPago(tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${nombre} · ${p.nombre}`, monto: plan.resto, fecha: ahora, deudaId: nueva.id }));
         nueva.movId = mov.id; movs.push(mov);
       }
       deudas.push(nueva);
@@ -2568,7 +2595,7 @@
     if (p.uid) {   // contacto con cuenta: se registra ya (cuenta en tu ganancia) y se le envía para que la acepte
       if (!cuenta.uid) { err('Inicia sesión en Estadísticas → Datos para enviar deudas a tus contactos.'); return; }
       const sid = idCompartida();
-      const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m, sid, compartida: { id: sid, con: p.uid, estado: 'pendiente', rol: 'yo' } });
+      const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m, sid, compartida: { id: sid, con: p.uid, estado: 'pendiente', rol: 'yo' }, pago: $('dPago').value });
       marcarEnviada(sid, { con: p.uid, conNombre: p.nombre, nombre, monto: m, tipo: tipoDeuda, estado: 'pendiente' });
       enviarDeuda({ sid, para: p.uid, paraNombre: p.nombre, tipo: tipoDeuda, nombre, monto: m });
       cerrarHoja(); pintarDeudas(); pintarInicio();
@@ -2576,7 +2603,7 @@
       return;
     }
     const snap = foto();
-    const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m });
+    const res = registrarDeuda({ tipo: tipoDeuda, nombre, p, monto: m, pago: $('dPago').value });
     cerrarHoja(); pintarDeudas(); pintarInicio();
     if (res.sumada && !res.pasos) toastDeshacer(`Se sumó a la deuda con ${p.nombre}: ahora ${fmt(pendienteDe(res.sumada))}`, snap);
     else if (res.pasos) toastDeshacer(res.nueva || res.sumada ? `Se descontó ${fmt(res.usado)} y quedaron ${fmt(res.resto)} por cobrar o pagar` : `Se descontó ${fmt(res.usado)} de la deuda con ${p.nombre}`, snap);
@@ -2697,19 +2724,20 @@
       // Primero: ¿cuánto de este préstamo gastaste? (por defecto, todo)
       $('dGastado').value = String(d.monto);
       $('pistaGasto').textContent = `Por defecto es el total (${fmt(d.monto)}). Si te dieron efectivo y devolviste una parte sin usarla, pon solo lo que gastaste.`;
-      $('errGasto').textContent = '';
+      $('errGasto').textContent = ''; opcionesPago($('dGastPago'), 'Efectivo');
       detallePaso('g');
     } else {
       confirmarSaldo();
     }
   };
+  let pagoGasto = 'Efectivo';
   $('btnContinuarGasto').onclick = () => {
     const d = deudaSel; if (!d) return;
     const raw = $('dGastado').value.trim();
     const g = raw === '' ? NaN : parseMonto(raw);
     if (!(g >= 0)) { $('errGasto').textContent = 'Escribe cuánto gastaste (puede ser 0).'; return; }
     if (g > d.monto) { $('errGasto').textContent = `No puede ser mayor que la deuda (${fmt(d.monto)}).`; return; }
-    gastado = r2(g);
+    gastado = r2(g); pagoGasto = $('dGastPago').value;
     document.activeElement && document.activeElement.blur();
     confirmarSaldo();
   };
@@ -2763,12 +2791,12 @@
   $('btnConfirmarPaso2').onclick = () => {
     const d = deudaSel; if (!d || !accion) return;
     // Deuda compartida (aceptada por los dos): abono, «Ya pagué» o eliminar esperan la confirmación de la otra persona
-    if (compartidaActiva(d)) { pedirAccion(d, accion, { monto: abonoMonto, gastado }); deudaSel = null; accion = null; gastado = null; return; }
+    if (compartidaActiva(d)) { pedirAccion(d, accion, { monto: abonoMonto, gastado, pago: pagoGasto }); deudaSel = null; accion = null; gastado = null; return; }
     const snapD = foto(), compD = metasCompletas();
     if (accion === 'saldar') {
       const debo = d.tipo === 'debo';
       if (debo) {
-        if (gastado > 0) movs.push({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: gastado, fecha: Date.now(), deudaId: d.id });
+        if (gastado > 0) movs.push(Object.assign({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: gastado, fecha: Date.now(), deudaId: d.id }, pagoGasto !== 'Efectivo' ? { pago: pagoGasto } : {}));
         d.gastado = gastado;
       } else {
         const pend = pendienteDe(d);
@@ -2777,7 +2805,7 @@
       guardar(movs);
       d.estado = 'cerrada'; d.fechaCierre = Date.now();
       toast(debo ? (gastado > 0 ? `Deuda pagada · gasto ${fmt(gastado)}` : 'Deuda pagada') : 'Te pagaron · +ingreso');
-      if (!celebrarMetas(compD)) vibrar(2, 130);
+      celebrarMetas(compD);
     } else if (accion === 'abono') {
       const medeben = d.tipo === 'medeben';
       const ab = { monto: abonoMonto, fecha: Date.now() };
@@ -2787,7 +2815,7 @@
       }
       d.abonos = (d.abonos || []).concat(ab);
       toast(`Abono de ${fmt(abonoMonto)} registrado`);
-      if (!celebrarMetas(compD)) vibrar(1);
+      celebrarMetas(compD);
     } else if (d.estado === 'cerrada') {
       deudas = deudas.filter(x => x.id !== d.id);
       setTimeout(() => toastDeshacer('Deuda quitada del historial', snapD), 30);
@@ -3246,7 +3274,7 @@
       $('btnComprar').hidden = true; $('notaComprar').hidden = true; $('btnEditarMeta').hidden = true;
       $('btnBorrarMeta').textContent = 'Quitar del historial';
       $('detMetaAviso').textContent = '¿Quitar esta meta del historial? Tus movimientos no cambian.';
-      $('detMetaPaso1').hidden = false; $('detMetaPaso2').hidden = true; $('detMetaAviso').hidden = true;
+      $('detMetaPaso1').hidden = false; $('detMetaPaso2').hidden = true; $('detMetaAviso').hidden = true; $('campoMetaPago').hidden = true;
       abrirHoja($('hojaMeta'));
       return;
     }
@@ -3271,7 +3299,7 @@
     $('detMetaAviso').className = 'aviso';
     $('detMetaAviso').textContent = '¿Eliminar esta meta? No se puede deshacer. Tus movimientos no cambian.';
     accionMeta = 'borrar';
-    $('detMetaPaso1').hidden = false; $('detMetaPaso2').hidden = true; $('detMetaAviso').hidden = true;
+    $('detMetaPaso1').hidden = false; $('detMetaPaso2').hidden = true; $('detMetaAviso').hidden = true; $('campoMetaPago').hidden = true;
     abrirHoja($('hojaMeta'));
   });
   $('btnCerrarMeta').onclick = cerrarHoja;
@@ -3288,9 +3316,10 @@
     $('detMetaAviso').className = 'aviso ok';
     $('detMetaAviso').textContent = `¿Ya compraste «${m.nombre}»? Se registrará un gasto de ${fmt(m.monto)} (categoría Meta) y la meta pasará a Logradas 🏆. Tus otras metas se recalcularán con la ganancia que quede.`;
     $('btnConfirmarMeta2').textContent = 'Sí, lo compré'; $('btnConfirmarMeta2').className = 'btn verde';
+    opcionesPago($('mPago'), 'Efectivo'); $('campoMetaPago').hidden = false;
     $('detMetaPaso1').hidden = true; $('detMetaPaso2').hidden = false; $('detMetaAviso').hidden = false;
   };
-  $('btnCancelarMeta2').onclick = () => { $('detMetaPaso1').hidden = false; $('detMetaPaso2').hidden = true; $('detMetaAviso').hidden = true; };
+  $('btnCancelarMeta2').onclick = () => { $('detMetaPaso1').hidden = false; $('detMetaPaso2').hidden = true; $('detMetaAviso').hidden = true; $('campoMetaPago').hidden = true; };
   $('btnConfirmarMeta2').onclick = () => {
     const snapM = foto();
     if (logradaSel) {
@@ -3302,9 +3331,10 @@
     metas = metas.filter(x => x.id !== m.id); guardarMetas(); metaSel = null;
     if (accionMeta === 'comprar') {
       const mov = { id: nuevoId(), tipo: 'gasto', categoria: 'Meta', nombre: m.nombre, monto: m.monto, fecha: Date.now(), metaId: m.id };
+      if ($('mPago').value && $('mPago').value !== 'Efectivo') mov.pago = $('mPago').value;
       movs.push(mov); guardar(movs);
       logradas.push(Object.assign({}, m, { fechaLograda: Date.now(), movId: mov.id })); guardarLogradas();
-      cerrarHoja(); pintarMetas(false); pintarInicio(); toast('¡Meta lograda! 🏆'); vibrar(3, 120);
+      cerrarHoja(); pintarMetas(false); pintarInicio(); toast('¡Meta lograda! 🏆');
     } else {
       cerrarHoja(); pintarMetas(false); toastDeshacer('Meta eliminada', snapM);
     }
@@ -3863,7 +3893,7 @@
   $('segTema').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     tema = b.dataset.tema; try { localStorage.setItem(KEY_TEMA, tema); } catch (er) {}
-    aplicarTema(); vibrar(8);
+    aplicarTema();
   });
   if (mqOscuro.addEventListener) mqOscuro.addEventListener('change', () => { if (tema === 'auto') aplicarTema(); });
   aplicarTema();
@@ -4051,10 +4081,10 @@
   const compartidaActiva = d => !!(d.compartida && d.compartida.estado === 'aceptada' && cuenta.uid && d.estado !== 'cerrada');
   const nombreContacto = (uid, def) => { const c = contactos.find(x => x.uid === uid); return c ? c.nombre : def; };
   const textoAccion = (a, monto) => a === 'abono' ? `abono de ${fmt(monto)}` : a === 'saldar' ? `marcar como pagada (${fmt(monto)})` : 'eliminar la deuda';
-  function pedirAccion(d, acc, { monto, gastado }) {
+  function pedirAccion(d, acc, { monto, gastado, pago }) {
     const id = idCompartida(), c = d.compartida, quien = nombreContacto(c.con, d.persona);
     const m = acc === 'abono' ? monto : acc === 'saldar' ? pendienteDe(d) : pendienteDe(d);
-    c.pend = { id, accion: acc, monto: m, gastado: gastado != null ? gastado : null }; guardarDeudas();
+    c.pend = { id, accion: acc, monto: m, gastado: gastado != null ? gastado : null, pago: pago || 'Efectivo' }; guardarDeudas();
     const datos = { clase: 'accion', accion: acc, sid: c.id, de: cuenta.uid, deNombre: cuenta.nombre, para: c.con, paraNombre: quien,
       tipoDeuda: d.tipo, nombre: d.nombre, monto: m, estado: 'pendiente', avisado: false };
     const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar: ' + (e.code || e.message)));
@@ -4063,13 +4093,13 @@
     toast(`Se envió a ${quien} para que lo confirme`);
   }
   // Aplica un cambio confirmado en tu app (mismas reglas que al hacerlo a mano)
-  function aplicarAccionDeuda(d, acc, { monto, gastado } = {}) {
+  function aplicarAccionDeuda(d, acc, { monto, gastado, pago } = {}) {
     const ahora = Date.now();
     if (acc === 'abono' && monto >= pendienteDe(d)) acc = 'saldar';   // si el abono cubre todo, se cierra
     if (acc === 'saldar') {
       if (d.tipo === 'debo') {
         const g = gastado != null ? gastado : d.monto;
-        if (g > 0) movs.push({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: g, fecha: ahora, deudaId: d.id });
+        if (g > 0) movs.push(Object.assign({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: g, fecha: ahora, deudaId: d.id }, pago && pago !== 'Efectivo' ? { pago } : {}));
         d.gastado = g;
       } else {
         const pend = pendienteDe(d);
@@ -4279,10 +4309,33 @@
   function abrirApodo(uid) {
     const c = contactos.find(x => x.uid === uid); if (!c) return;
     apodoUid = uid;
+    $('apAviso').hidden = true; $('apBotones').hidden = false; $('quitarContacto').textContent = 'Quitar contacto'; quitando = false;
     $('apNombre').value = c.nombre; $('apReal').textContent = `Nombre en su cuenta: ${c.real || c.nombre}. Si lo dejas vacío, se usa ese.`;
     cerrarHoja(); setTimeout(() => { abrirHoja($('hojaApodo')); }, 280);
   }
   $('cancelarApodo').onclick = cerrarHoja;
+  let quitando = false;
+  $('quitarContacto').onclick = async () => {
+    const c = contactos.find(x => x.uid === apodoUid); if (!c) { cerrarHoja(); return; }
+    const conEl = deudas.filter(d => d.contacto === c.uid && d.estado !== 'cerrada' && (compartidaActiva(d) || (d.compartida && d.compartida.estado === 'pendiente')) || (d.vinculando && d.vinculando.con === c.uid));
+    if (!quitando) {
+      $('apAviso').className = 'aviso';
+      if (conEl.length) {
+        $('apAviso').textContent = `Tienes ${conEl.length === 1 ? 'una deuda compartida' : conEl.length + ' deudas compartidas'} con ${c.nombre} sin cerrar (o esperando respuesta). Ciérralas o elimínalas antes de quitar el contacto.`;
+        $('apAviso').hidden = false; return;
+      }
+      $('apAviso').textContent = `¿Quitar a ${c.nombre}? Ya no podrán enviarse deudas y tú también saldrás de sus contactos. Tus deudas cerradas con ${c.nombre} se quedan en tu historial. Si quieren volver a conectarse, uno debe agregar el código del otro.`;
+      $('apAviso').hidden = false; $('apBotones').hidden = true; $('quitarContacto').textContent = 'Sí, quitar contacto'; quitando = true; return;
+    }
+    quitando = false;
+    try {
+      await cargarFB();
+      FB.deleteDoc(FB.doc(fbDb, 'vinculos', [cuenta.uid, c.uid].sort().join('_'))).catch(er => toast('No se pudo quitar: ' + (er.code || er.message)));
+    } catch (er) { toast('Necesitas conexión para quitar un contacto.'); return; }
+    contactos = contactos.filter(x => x.uid !== c.uid); escribirJ(KEY_CONTACTOS, contactos);
+    delete apodos[c.uid]; try { localStorage.setItem(KEY_ALIAS, JSON.stringify(apodos)); } catch (er) {}
+    cerrarHoja(); pintarCuenta(); toast(`${c.nombre} ya no es tu contacto`);
+  };
   $('hojaApodo').addEventListener('submit', e => {
     e.preventDefault();
     const c = contactos.find(x => x.uid === apodoUid); if (!c) { cerrarHoja(); return; }
@@ -4375,41 +4428,15 @@
   $('abrirGuia').onclick = () => { $('hojaGuia').querySelector('.scroll').scrollTop = 0; abrirHoja($('hojaGuia')); };
   $('cerrarGuia').onclick = cerrarHoja;
 
-  /* =================== VIBRACIÓN (háptica) =================== */
-  // iPhone: Safari no soporta navigator.vibrate; se usa el interruptor nativo (<input switch>), que produce un toque háptico.
-  // Android/otros: navigator.vibrate. Si nada está disponible, no pasa nada.
-  const vibrar = (() => {
-    let lbl = null;
-    function toque() {
-      try {
-        window.__toques = (window.__toques || 0) + 1;
-        if (navigator.vibrate && navigator.vibrate(15)) return;
-        if (!lbl) {
-          const inp = document.createElement('input');
-          inp.type = 'checkbox'; inp.setAttribute('switch', ''); inp.id = 'haptico'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
-          inp.style.cssText = 'position:absolute;left:-9999px;top:0;opacity:0;width:1px;height:1px;pointer-events:none';
-          lbl = document.createElement('label'); lbl.htmlFor = 'haptico'; lbl.setAttribute('aria-hidden', 'true');
-          lbl.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
-          document.body.append(inp, lbl);
-        }
-        lbl.click();
-      } catch (e) {}
-    }
-    return (veces = 1, pausa = 110) => { for (let i = 0; i < veces; i++) setTimeout(toque, i * pausa); };
-  })();
   // Metas que estaban completas antes de un cambio → si alguna se completa ahora, se celebra
   function metasCompletas() { const r = repartir(metas); return new Set(metas.filter(m => r[m.id] >= m.monto).map(m => m.id)); }
   function celebrarMetas(antes) {
     const r = repartir(metas);
     const nuevas = metas.filter(m => r[m.id] >= m.monto && !antes.has(m.id));
     if (!nuevas.length) return false;
-    vibrar(3, 120);
     setTimeout(() => toast(nuevas.length === 1 ? `🎉 ¡Completaste «${nuevas[0].nombre}»!` : `🎉 ¡Completaste ${nuevas.length} metas!`), 350);
     return true;
   }
-  // Errores en formularios: 2 toques rápidos cada vez que aparece un mensaje de error
-  document.querySelectorAll('.error').forEach(el => new MutationObserver(() => { if (el.textContent.trim()) vibrar(2, 70); })
-    .observe(el, { childList: true, characterData: true, subtree: true }));
 
   /* ---------- iPhone: al cerrar el teclado, la pantalla vuelve a su lugar ---------- */
   // iOS sube toda la página para mostrar el campo con teclado y a veces no la regresa.
@@ -4456,7 +4483,11 @@
         const mostrar = w => {
           if (!w || !navigator.serviceWorker.controller) return; // primera instalación: nada que avisar
           $('avisoUpdate').classList.add('on');
-          $('btnUpdate').onclick = () => { $('btnUpdate').textContent = '…'; w.postMessage('ACTIVAR'); };
+          document.activeElement && document.activeElement.blur && document.activeElement.blur();
+          $('btnUpdate').onclick = () => {
+            $('btnUpdate').textContent = 'Actualizando…'; $('btnUpdate').disabled = true; w.postMessage('ACTIVAR');
+            setTimeout(() => location.reload(), 4000);   // por si el aviso de cambio no llega
+          };
         };
         if (reg.waiting) mostrar(reg.waiting);
         reg.addEventListener('updatefound', () => {
