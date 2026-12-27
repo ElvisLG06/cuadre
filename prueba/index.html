@@ -584,6 +584,8 @@
     -webkit-user-select: text; user-select: text;
   }
   .campo textarea:focus { border-color: var(--muted); }
+  .pista-monto { display: block; font-size: 13px; color: var(--muted); margin: 6px 4px 0; font-variant-numeric: tabular-nums; }
+  .pista-monto:empty { display: none; }
   .ficha.desc { flex-direction: column; align-items: flex-start; gap: 4px; }
   .ficha.desc b { text-align: left; font-weight: 500; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
   .campo .opc { font-style: normal; opacity: .7; }
@@ -896,6 +898,8 @@
   .codigo { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
   .codigo small { font-size: 12px; }
   .codigo b { font-size: 18px; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
+  button.contacto-fila { width: 100%; border: 0; font-family: inherit; color: var(--text); text-align: left; }
+  button.contacto-fila:active { background: var(--surface-2); }
   .contacto-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 14px; }
   .contacto-fila span:last-child { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
   .contacto-fila .esp { color: #A8730F !important; }
@@ -1354,6 +1358,7 @@
     <div class="acciones-deuda" id="detDeudaPaso1">
       <button type="button" class="btn full" id="btnSaldar"></button>
       <button type="button" class="btn sec full" id="btnAbono">Registrar abono</button>
+      <button type="button" class="btn sec full" id="btnVincular" hidden>👤 Vincular a un contacto</button>
       <div class="fila">
         <button type="button" class="btn sec borrar-deuda" id="btnBorrarDeuda">Eliminar</button>
         <button type="button" class="btn sec" id="btnCerrarDeuda">Cerrar</button>
@@ -1584,6 +1589,39 @@
     <div class="botones">
       <button type="button" class="btn sec" id="cancelarContacto">Cancelar</button>
       <button type="submit" class="btn verde" id="enviarContacto">Enviar solicitud</button>
+    </div>
+  </form>
+
+  <!-- ========== HOJA: APODO DE CONTACTO ========== -->
+  <form class="hoja" id="hojaApodo" autocomplete="off">
+    <div class="agarre"></div>
+    <h3>Nombre del contacto</h3>
+    <label class="campo">
+      <span>¿Cómo quieres verlo?</span>
+      <input id="apNombre" type="text" maxlength="30" placeholder="Ej. Gaby" enterkeyhint="done">
+    </label>
+    <p class="det" id="apReal"></p>
+    <div class="botones">
+      <button type="button" class="btn sec" id="cancelarApodo">Cancelar</button>
+      <button type="submit" class="btn verde">Guardar</button>
+    </div>
+  </form>
+
+  <!-- ========== HOJA: VINCULAR DEUDA A CONTACTO ========== -->
+  <form class="hoja" id="hojaVincular" autocomplete="off">
+    <div class="agarre"></div>
+    <h3>Vincular a un contacto</h3>
+    <p class="det" id="vinTexto"></p>
+    <label class="campo">
+      <span>Contacto</span>
+      <div class="select-wrap">
+        <select id="vinContacto"></select>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </label>
+    <div class="botones">
+      <button type="button" class="btn sec" id="cancelarVincular">Cancelar</button>
+      <button type="submit" class="btn verde">Enviar</button>
     </div>
   </form>
 
@@ -2015,7 +2053,25 @@
 
   /* ---------- Hojas inferiores ---------- */
   let hojaAbierta = null;
-  function abrirHoja(el) { hojaAbierta = el; $('velo').classList.add('on'); el.classList.add('on'); }
+  function abrirHoja(el) { hojaAbierta = el; $('velo').classList.add('on'); el.classList.add('on'); el.querySelectorAll('input[inputmode="decimal"]').forEach(pistaMonto); }
+  /* ----- Montos: entiende "1,500" (mil quinientos), "1500.50", "1,500.50", "12,5" y "1.500,50" ----- */
+  function leerMonto(v) {
+    let t = String(v == null ? '' : v).replace(/[^0-9.,]/g, '');
+    if (!t) return NaN;
+    const coma = t.lastIndexOf(','), punto = t.lastIndexOf('.');
+    if (coma > -1 && punto > -1) t = punto > coma ? t.replace(/,/g, '') : t.replace(/\./g, '').replace(',', '.');   // el último separador es el decimal
+    else if (coma > -1) { const pz = t.split(','); t = (pz.length > 2 || pz[pz.length - 1].length === 3) ? t.replace(/,/g, '') : t.replace(',', '.'); }
+    else if (punto > -1 && t.split('.').length > 2) t = t.replace(/\./g, '');   // 1.500.000
+    return parseFloat(t);
+  }
+  // Debajo de cada monto se ve cómo se guardará, para confirmar al escribir
+  function pistaMonto(inp) {
+    let el = inp.nextElementSibling;
+    if (!el || !el.classList.contains('pista-monto')) { el = document.createElement('small'); el.className = 'pista-monto'; inp.insertAdjacentElement('afterend', el); }
+    const n = leerMonto(inp.value);
+    el.textContent = inp.value.trim() && n > 0 ? 'Se guardará: $' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+  }
+  document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[inputmode="decimal"]')) pistaMonto(e.target); });
   function cerrarHoja() {
     if (!hojaAbierta) return;
     if (hojaAbierta.id === 'hojaComp' && typeof sigComp === 'function') compCerradoSig = sigComp();
@@ -2113,8 +2169,8 @@
   $('inPago').addEventListener('change', pistaPago);
   function pistaCom() {
     if (tipoActual !== 'aporte') return;
-    const mo = parseFloat($('inMonto').value.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
-    const co = parseFloat($('inCom').value.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+    const mo = leerMonto($('inMonto').value) || 0;
+    const co = leerMonto($('inCom').value) || 0;
     $('pistaCom').textContent = mo > 0 ? `Sale de tu tarjeta: ${fmt(Math.round((mo + co) * 100) / 100)}` : 'Lo que te cobra la app por enviar el dinero.';
   }
   $('inMonto').addEventListener('input', pistaCom); $('inCom').addEventListener('input', pistaCom);
@@ -2129,7 +2185,7 @@
     const escrito = $('inNombre').value.trim();
     if (categoria === 'Otros' && !escrito) { $('errForm').textContent = 'Con «Otros» el nombre es obligatorio.'; $('inNombre').focus(); return; }
     const nombre = escrito || categoria;
-    const monto = parseFloat($('inMonto').value.replace(/[^0-9.,]/g, '').replace(',', '.'));
+    const monto = leerMonto($('inMonto').value);
     if (!(monto > 0)) { $('errForm').textContent = 'Escribe un monto mayor a 0.'; return; }
     if (monto > 999999999999) { $('errForm').textContent = 'El monto es demasiado grande.'; return; }
     const dia = $('inFecha').value;
@@ -2138,7 +2194,7 @@
     let comision = 0, pago;
     if (tipoActual === 'aporte') {
       if (!$('inCom').value.trim()) { $('errForm').textContent = 'Escribe la comisión. Si no te cobraron, pon 0.'; $('inCom').focus(); return; }
-      comision = parseFloat($('inCom').value.replace(/[^0-9.,]/g, '').replace(',', '.'));
+      comision = leerMonto($('inCom').value);
       if (!(comision >= 0) || comision > 999999999) { $('errForm').textContent = 'Escribe una comisión válida (puede ser 0).'; return; }
       comision = Math.round(comision * 100) / 100;
     }
@@ -2266,7 +2322,7 @@
   const icoPersona = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
   const icoChev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const fmtDia = ts => new Date(ts).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }).replace('.', '');
-  const parseMonto = v => parseFloat(String(v).replace(/[^0-9.,]/g, '').replace(',', '.'));
+  const parseMonto = v => leerMonto(v);
   const r2 = n => Math.round(n * 100) / 100;
 
   let vistaDeudas = 'activas';
@@ -2436,8 +2492,8 @@
      Si ya hay deuda en sentido contrario con esa persona, se descuenta (cruce de cuentas, sin ingresos ni gastos nuevos).
      Si sobra, se cierra esa deuda y se crea otra por el resto. Con «sid» (deuda compartida) todo queda marcado
      para poder deshacerlo si la otra persona la rechaza. */
-  function registrarDeuda({ tipo, nombre, p, monto, sid, compartida }) {
-    const ahora = Date.now(), plan = planCompensa(p, tipo, monto);
+  function registrarDeuda({ tipo, nombre, p, monto, sid, compartida, sinCruce }) {
+    const ahora = Date.now(), plan = sinCruce ? { pasos: [], resto: r2(monto) } : planCompensa(p, tipo, monto);
     const tag = o => (sid ? Object.assign(o, { sid }) : o);
     plan.pasos.forEach(({ d, usa, cierra }) => {
       d.abonos = (d.abonos || []).concat(tag({ monto: usa, fecha: ahora, comp: true, nota: nombre }));
@@ -2452,7 +2508,7 @@
     });
     const usado = r2(plan.pasos.reduce((a, x) => a + x.usa, 0));
     let nueva = null, sumada = null;
-    const misma = plan.resto > 0 ? paraSumar(p, tipo, compartida) : null;
+    const misma = plan.resto > 0 && !sinCruce ? paraSumar(p, tipo, compartida) : null;
     if (misma) {   // ya hay deuda en el mismo sentido: se suma y queda en el historial
       misma.monto = r2(misma.monto + plan.resto);
       misma.sumas = (misma.sumas || []).concat(tag({ monto: plan.resto, fecha: ahora, nombre }));
@@ -2491,6 +2547,7 @@
     guardar(movs); guardarDeudas();
   }
   function estadoCompartida(d) {
+    if (d.vinculando) return ` <span class="vence hoy">· ⏳ Esperando a ${esc(nombreContacto(d.vinculando.con, d.persona))}</span>`;
     if (!d.compartida) return '';
     const c = contactos.find(x => x.uid === d.compartida.con), quien = c ? c.nombre : d.persona;
     if (d.compartida.pend || (d.sumas || []).some(x => x.sid && enviadas[x.sid])) return ` <span class="vence hoy">· ⏳ Esperando a ${esc(quien)}</span>`;
@@ -2579,8 +2636,18 @@
     $('btnSaldar').textContent = debo ? '✓ Ya pagué' : '✓ Ya me pagaron';
     $('btnSaldar').className = 'btn full ' + (debo ? 'rojo' : 'verde');
     $('btnBorrarDeuda').textContent = cerrada ? 'Quitar del historial' : 'Eliminar';
+    const puedeVincular = !cerrada && !d.contacto && !d.compartida && !d.vinculando && cuenta.uid && contactos.length;
+    $('btnVincular').hidden = !puedeVincular;
+    if (puedeVincular) { const sug = contactos.find(c => norm(c.nombre) === norm(d.persona) || norm(c.real || '') === norm(d.persona)); $('btnVincular').textContent = sug ? `👤 Vincular con ${sug.nombre}` : '👤 Vincular a un contacto'; }
+    if (d.vinculando && !cerrada) {
+      $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(nombreContacto(d.vinculando.con, d.persona))} acepte vincular esta deuda.
+        <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
+      $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true;
+      $('btnCancelarSol').onclick = () => cancelarVinculo(d);
+    }
     const pendC = d.compartida && d.compartida.pend, esperaAlta = d.compartida && d.compartida.estado === 'pendiente' && d.compartida.rol === 'yo';
-    if ((pendC || esperaAlta) && !cerrada) {   // esperando respuesta: no se puede hacer otro cambio, pero sí cancelar
+    if (d.vinculando && !cerrada) { /* ya mostrado arriba */ }
+    else if ((pendC || esperaAlta) && !cerrada) {   // esperando respuesta: no se puede hacer otro cambio, pero sí cancelar
       const quien = esc(nombreContacto(d.compartida.con, d.persona));
       $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ ${pendC ? `Esperando a ${quien}: ${esc(textoAccion(pendC.accion, pendC.monto))}.` : `Esperando que ${quien} acepte esta deuda.`}
         <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
@@ -3813,6 +3880,8 @@
     messagingSenderId: '229300247468',
     appId: '1:229300247468:web:12af2af4d0dbeb3b377809'
   };
+  const KEY_ALIAS = 'cuadre_apodos_v1';
+  let apodos = {}; try { apodos = JSON.parse(localStorage.getItem(KEY_ALIAS) || '{}'); } catch (e) { apodos = {}; }
   const KEY_CUENTA = 'cuadre_cuenta_v1', KEY_ENV = 'cuadre_enviadas_v1', KEY_APLIC = 'cuadre_aplicadas_v1', KEY_CONTACTOS = 'cuadre_contactos_v1';
   const leerJ = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
   const escribirJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -3910,7 +3979,8 @@
     const alVinc = (lado, s) => {
       vinc[lado] = {}; s.forEach(d => { vinc[lado][d.id] = d.data(); });
       const todos = Object.entries(Object.assign({}, vinc.de, vinc.para));
-      contactos = todos.filter(([, v]) => v.estado === 'aceptado').map(([, v]) => v.de === u ? { uid: v.para, nombre: v.paraNombre } : { uid: v.de, nombre: v.deNombre })
+      contactos = todos.filter(([, v]) => v.estado === 'aceptado').map(([, v]) => v.de === u ? { uid: v.para, real: v.paraNombre } : { uid: v.de, real: v.deNombre })
+        .map(c => ({ uid: c.uid, real: c.real, nombre: apodos[c.uid] || c.real }))
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
       escribirJ(KEY_CONTACTOS, contactos);
       solicitudes = todos.filter(([, v]) => v.estado === 'pendiente' && v.para === u).map(([id, v]) => ({ id, ...v }));
@@ -3932,6 +4002,18 @@
   // La otra persona aceptó o rechazó una deuda que enviaste
   function procesarRespuesta(sid, v) {
     if (v.estado === 'pendiente') return;
+    if (v.clase === 'vincular') {
+      const d = deudas.find(x => x.vinculando && x.vinculando.id === sid), quien = nombreContacto(v.para, v.paraNombre);
+      if (d) {
+        if (v.estado === 'aceptada') {
+          d.contacto = v.para; d.persona = quien; d.compartida = { id: sid, con: v.para, estado: 'aceptada', rol: 'yo' };
+          infosComp.push({ ic: '✅', titulo: `${quien} aceptó vincular «${v.nombre}»`, texto: 'Ahora es una deuda compartida en las dos apps.' });
+        } else infosComp.push({ ic: '✕', titulo: `${quien} no aceptó vincular «${v.nombre}»`, texto: 'La deuda sigue en tu app como estaba, sin vincular.' });
+        delete d.vinculando; guardarDeudas(); pintarDeudas(); intentarMostrarComp();
+      }
+      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', sid), { avisado: true }).catch(() => {});
+      return;
+    }
     if (v.clase === 'accion') {
       const d = deudas.find(x => x.compartida && x.compartida.id === v.sid), p = d && d.compartida.pend;
       if (p && p.id === sid) {
@@ -4009,6 +4091,36 @@
     guardar(movs); guardarDeudas();
   }
 
+  /* ----- Vincular una deuda vieja (de una persona sin app) a un contacto -----
+     Se le envía lo pendiente para que lo acepte. Si acepta, la deuda pasa a ser compartida; si rechaza, sigue en tu app como estaba. */
+  let vinDeuda = null;
+  $('btnVincular').onclick = () => {
+    const d = deudaSel; if (!d) return;
+    vinDeuda = d;
+    const sug = contactos.find(c => norm(c.nombre) === norm(d.persona) || norm(c.real || '') === norm(d.persona));
+    $('vinContacto').innerHTML = contactos.map(c => `<option value="${esc(c.uid)}">👤 ${esc(c.nombre)}</option>`).join('');
+    if (sug) $('vinContacto').value = sug.uid;
+    $('vinTexto').textContent = `«${d.nombre}» con ${d.persona}: ${d.tipo === 'medeben' ? 'te debe' : 'le debes'} ${fmt(pendienteDe(d))}. Se le enviará para que lo acepte; si no acepta, la deuda sigue en tu app como está.`;
+    cerrarHoja(); setTimeout(() => abrirHoja($('hojaVincular')), 280);
+  };
+  $('cancelarVincular').onclick = cerrarHoja;
+  $('hojaVincular').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = vinDeuda, c = contactos.find(x => x.uid === $('vinContacto').value);
+    if (!d || !c) { cerrarHoja(); return; }
+    const id = idCompartida();
+    d.vinculando = { id, con: c.uid }; guardarDeudas();
+    const datos = { clase: 'vincular', de: cuenta.uid, deNombre: cuenta.nombre, para: c.uid, paraNombre: c.real || c.nombre, tipo: d.tipo, nombre: d.nombre, monto: pendienteDe(d), estado: 'pendiente', avisado: false };
+    const enviar = () => FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(er => toast('No se pudo enviar: ' + (er.code || er.message)));
+    if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
+    cerrarHoja(); pintarDeudas(); toast(`Se envió a ${c.nombre} para que lo acepte`);
+  });
+  function cancelarVinculo(d) {
+    const id = d.vinculando && d.vinculando.id; delete d.vinculando; guardarDeudas();
+    if (id) { const enviar = () => FB.updateDoc(FB.doc(fbDb, 'deudasComp', id), { estado: 'cancelada', avisado: true }).catch(() => {}); if (FB) enviar(); else cargarFB().then(enviar).catch(() => {}); }
+    cerrarHoja(); pintarDeudas(); toast('Solicitud cancelada');
+  }
+
   // Cuántas solicitudes esperan tu respuesta (deudas, cambios y contactos)
   function porResponder() { return recibidas.length + solicitudes.length; }
   // Abre la ventana de solicitudes aunque la hayas cerrado antes
@@ -4037,17 +4149,23 @@
     const it = [];
     solicitudes.forEach(v => it.push({ k: 'sol', v, titulo: `${v.deNombre} quiere agregarte como contacto`, texto: 'Así podrán compartir deudas entre ustedes.' }));
     recibidas.forEach(v => {
+      if (v.clase === 'vincular') {
+        const q = nombreContacto(v.de, v.deNombre);
+        it.push({ k: 'vin', v, titulo: v.tipo === 'medeben' ? `${q} dice que le debes ${fmt(v.monto)}` : `${q} dice que te debe ${fmt(v.monto)}`,
+          texto: `«${v.nombre}» · es una deuda que ya tenían y la quiere compartir contigo.` });
+        return;
+      }
       if (v.clase === 'accion') {
-        const tuDebes = v.tipoDeuda === 'medeben';   // a quien lo pide le deben → tú debes
-        const t = v.accion === 'abono' ? (tuDebes ? `${v.deNombre} registró que le abonaste ${fmt(v.monto)}` : `${v.deNombre} dice que te abonó ${fmt(v.monto)}`)
-          : v.accion === 'saldar' ? (tuDebes ? `${v.deNombre} registró que ya le pagaste` : `${v.deNombre} dice que ya te pagó`)
-          : `${v.deNombre} quiere eliminar una deuda`;
+        const tuDebes = v.tipoDeuda === 'medeben', q = nombreContacto(v.de, v.deNombre);   // a quien lo pide le deben → tú debes
+        const t = v.accion === 'abono' ? (tuDebes ? `${q} registró que le abonaste ${fmt(v.monto)}` : `${q} dice que te abonó ${fmt(v.monto)}`)
+          : v.accion === 'saldar' ? (tuDebes ? `${q} registró que ya le pagaste` : `${q} dice que ya te pagó`)
+          : `${q} quiere eliminar una deuda`;
         it.push({ k: 'acc', v, titulo: t, texto: `«${v.nombre}» · ${fmt(v.monto)}${v.accion === 'borrar' ? ' pendientes. Se quitará de las dos apps.' : ''}` });
         return;
       }
       const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';   // al revés para quien la recibe
-      const extra = textoCompensa({ nombre: v.deNombre, uid: v.de }, tipo, v.monto);
-      it.push({ k: 'deu', v, titulo: v.tipo === 'medeben' ? `${v.deNombre} registró que le debes ${fmt(v.monto)}` : `${v.deNombre} registró que te debe ${fmt(v.monto)}`,
+      const quien = nombreContacto(v.de, v.deNombre), extra = textoCompensa({ nombre: quien, uid: v.de }, tipo, v.monto);
+      it.push({ k: 'deu', v, titulo: v.tipo === 'medeben' ? `${quien} registró que le debes ${fmt(v.monto)}` : `${quien} registró que te debe ${fmt(v.monto)}`,
         texto: `«${v.nombre}»` + (extra ? ' · ' + extra : '') });
     });
     infosComp.forEach((v, i) => it.push({ k: 'info', i, ic: v.ic, titulo: v.titulo, texto: v.texto }));
@@ -4084,6 +4202,17 @@
       const r = FB.doc(fbDb, 'vinculos', x.v.id);
       (si ? FB.updateDoc(r, { estado: 'aceptado' }) : FB.deleteDoc(r)).catch(er => toast('No se pudo responder: ' + (er.code || er.message)));
       if (si) toast(`${x.v.deNombre} ahora es tu contacto`);
+    } else if (x.k === 'vin') {
+      const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
+      if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
+        registrarDeuda({ tipo: v.tipo === 'medeben' ? 'debo' : 'medeben', nombre: v.nombre, p: { nombre: nombreContacto(v.de, v.deNombre), uid: v.de }, monto: v.monto,
+          sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' }, sinCruce: true });
+        toast('Deuda vinculada');
+      } else if (!si) toast('No aceptada. Se le avisará.');
+      aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
+      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
+        .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
+      pintarDeudas(); pintarInicio();
     } else if (x.k === 'acc') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
       if (si && !aplicadas[v.id]) {
@@ -4099,7 +4228,7 @@
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
       if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
         const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';
-        const res = registrarDeuda({ tipo, nombre: v.nombre, p: { nombre: v.deNombre, uid: v.de }, monto: v.monto, sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' } });
+        const res = registrarDeuda({ tipo, nombre: v.nombre, p: { nombre: nombreContacto(v.de, v.deNombre), uid: v.de }, monto: v.monto, sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' } });
         toast(res.pasos ? `Aceptada · se descontó ${fmt(res.usado)}` : 'Deuda aceptada');
       } else if (!si) toast('Deuda rechazada. Se le avisará.');
       aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
@@ -4121,7 +4250,7 @@
         <div class="error" id="errCuenta"></div>`;
       return;
     }
-    const filas = contactos.map(c => `<div class="contacto-fila"><span>👤 ${esc(c.nombre)}</span><span>conectado</span></div>`).join('') +
+    const filas = contactos.map(c => `<button class="contacto-fila" data-apodo="${esc(c.uid)}"><span>👤 ${esc(c.nombre)}</span><span>✏️</span></button>`).join('') +
       enviadasContacto.map(v => `<div class="contacto-fila"><span>👤 ${esc(v.paraNombre)}</span><span class="esp">esperando…</span></div>`).join('');
     box.innerHTML = `<span class="t">Cuenta</span>
       <div class="yo"><span class="av">${esc((cuenta.nombre || '?').charAt(0).toUpperCase())}</span><div><b>${esc(cuenta.nombre)}</b><small>${esc(cuenta.correo)}</small></div></div>
@@ -4132,6 +4261,7 @@
   }
   $('cuentaBox').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.apodo) { abrirApodo(b.dataset.apodo); return; }
     if (b.id === 'btnGoogle') loginGoogle();
     else if (b.id === 'btnCorreo') abrirCorreo(false);
     else if (b.id === 'btnAgregarContacto') { $('coCodigo').value = ''; $('errContacto').textContent = ''; abrirHoja($('hojaContacto')); setTimeout(() => $('coCodigo').focus(), 300); }
@@ -4143,6 +4273,27 @@
   });
   // Al abrir Datos se carga Firebase, para que la ventana de Google se abra al primer toque
   $('abrirResp').addEventListener('click', () => { pintarCuenta(); cargarFB().catch(() => {}); });
+
+  /* ----- Apodo de un contacto: solo lo ves tú; también cambia en tus deudas con esa persona ----- */
+  let apodoUid = null;
+  function abrirApodo(uid) {
+    const c = contactos.find(x => x.uid === uid); if (!c) return;
+    apodoUid = uid;
+    $('apNombre').value = c.nombre; $('apReal').textContent = `Nombre en su cuenta: ${c.real || c.nombre}. Si lo dejas vacío, se usa ese.`;
+    cerrarHoja(); setTimeout(() => { abrirHoja($('hojaApodo')); }, 280);
+  }
+  $('cancelarApodo').onclick = cerrarHoja;
+  $('hojaApodo').addEventListener('submit', e => {
+    e.preventDefault();
+    const c = contactos.find(x => x.uid === apodoUid); if (!c) { cerrarHoja(); return; }
+    const n = $('apNombre').value.trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (n && n !== c.real) apodos[c.uid] = n; else delete apodos[c.uid];
+    try { localStorage.setItem(KEY_ALIAS, JSON.stringify(apodos)); } catch (er) {}
+    c.nombre = apodos[c.uid] || c.real || c.nombre;
+    escribirJ(KEY_CONTACTOS, contactos);
+    deudas.forEach(d => { if (d.contacto === c.uid) d.persona = c.nombre; }); guardarDeudas();
+    cerrarHoja(); pintarCuenta(); pintarDeudas(); toast(`Ahora lo ves como «${c.nombre}»`);
+  });
 
   /* ----- Entrar o crear cuenta con correo ----- */
   let creandoCuenta = false;
@@ -4217,7 +4368,7 @@
   // Si ya tenías sesión, se conecta solo al abrir la app (si no hay internet, sigue todo igual)
   if (cuenta.uid) setTimeout(() => cargarFB().catch(() => {}), 1200);
   // Solo en pruebas locales: simular respuestas de Firebase
-  if (location.hostname === 'localhost') window.__prueba = { procesarRespuesta, recibir: v => { recibidas.push(v); intentarMostrarComp(); }, pend: id => { const d = deudas.find(x => x.id === id); return d && d.compartida && d.compartida.pend; } };
+  if (location.hostname === 'localhost') window.__prueba = { procesarRespuesta, recibir: v => { recibidas.push(v); intentarMostrarComp(); }, pend: id => { const d = deudas.find(x => x.id === id); return d && d.compartida && d.compartida.pend; }, vin: id => { const d = deudas.find(x => x.id === id); return d && d.vinculando; } };
   pintarCuenta();
 
   /* =================== GUÍA =================== */
