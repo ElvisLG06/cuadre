@@ -4277,7 +4277,7 @@
   /* ----- Notificaciones (avisos con la app cerrada) -----
      El iPhone da una "dirección" para avisarle; se guarda en Firebase (push/{uid}). Cuando le envías algo a un contacto,
      tu app le pide al mensajero (Cloudflare) que avise a las direcciones de esa persona. */
-  const AVISOS_URL = '';
+  const AVISOS_URL = 'https://cuadre-avisos.elvislg06.workers.dev/';
   const VAPID_PUB = 'BJ9NcbBp0gLrEkICuk3s3fVR1IZSEyqwzQQYZxQhmlnUMbOJjldcSLJNnlqfVsGh5-ieUZw9qDotat6ISSWbuQg';
   const KEY_PUSH = 'cuadre_push_v1';
   const llaveSub = sub => { let h = 2166136261; for (const ch of sub.endpoint) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return 'd' + (h >>> 0).toString(36); };
