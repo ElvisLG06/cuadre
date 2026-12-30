@@ -878,6 +878,8 @@
   .cuenta .acc-cuenta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   .cuenta .salir { color: var(--muted); }
   .por-responder { width: 100%; border: 0; border-radius: 14px; background: var(--oro-soft); color: var(--oro-txt); font-family: inherit; font-size: 14px; font-weight: 600; padding: 12px 14px; margin: 16px 0 0; flex-shrink: 0; text-align: left; display: flex; justify-content: space-between; gap: 10px; }
+  .version-app { margin: 12px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .version-app b { font-weight: 700; color: var(--text); }
   .por-responder:active { filter: brightness(.96); }
   #deudas:has(.por-responder:not([hidden])) .lista-deudas { margin-top: 2px; }
   .por-responder:not([hidden]) ~ .por-responder { margin-top: 8px; }
@@ -1258,6 +1260,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
+    <p class="version-app">Cuadre · versión <b>dev</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
