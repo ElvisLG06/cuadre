@@ -1343,6 +1343,7 @@
     <div class="acciones-deuda" id="detDeudaPaso1">
       <button type="button" class="btn full" id="btnSaldar"></button>
       <button type="button" class="btn sec full" id="btnAbono">Registrar abono</button>
+      <button type="button" class="btn sec full" id="btnCorregir">✏️ Corregir monto</button>
       <button type="button" class="btn sec full" id="btnVincular" hidden>👤 Vincular a un contacto</button>
       <div class="fila">
         <button type="button" class="btn sec borrar-deuda" id="btnBorrarDeuda">Eliminar</button>
@@ -1359,6 +1360,18 @@
       <div class="botones">
         <button type="button" class="btn sec" id="btnCancelarAbono">Cancelar</button>
         <button type="button" class="btn verde" id="btnContinuarAbono">Continuar</button>
+      </div>
+    </div>
+    <div id="detDeudaCorr" hidden>
+      <label class="campo monto">
+        <span>¿Cuál es el monto correcto de la deuda?</span>
+        <input id="dCorr" type="text" inputmode="decimal" placeholder="0.00" enterkeyhint="done">
+      </label>
+      <small class="pista-nombre" id="pistaCorr"></small>
+      <div class="error" id="errCorr" style="margin-top:6px"></div>
+      <div class="botones">
+        <button type="button" class="btn sec" id="btnCancelarCorr">Cancelar</button>
+        <button type="button" class="btn verde" id="btnContinuarCorr">Continuar</button>
       </div>
     </div>
     <div class="botones" id="detDeudaPaso2" hidden>
@@ -2621,6 +2634,7 @@
     $('detDeudaPaso1').hidden = n !== 1;
     $('detDeudaGasto').hidden = n !== 'g';
     $('detDeudaAbono').hidden = n !== 'a';
+    $('detDeudaCorr').hidden = n !== 'c';
     $('detDeudaPaso2').hidden = n !== 2;
     $('detDeudaAviso').hidden = n !== 2;
     if (n === 2 && deudaSel && compartidaActiva(deudaSel) && !$('detDeudaAviso').textContent.includes('confirme'))
@@ -2656,17 +2670,27 @@
         if (d.gastado < d.monto) fichas += `<div class="ficha"><span>Devuelto sin usar</span><b>${fmt(r2(d.monto - d.gastado))}</b></div>`;
       }
     }
-    const sumas = d.sumas || [];
-    if (sumas.length) {
-      const inicial = r2(d.monto - sumas.reduce((a, x) => a + x.monto, 0));
+    // Historial: todo lo que le pasó a la deuda, en orden
+    const sumas = d.sumas || [], corrs = d.correcciones || [];
+    const inicial = r2(d.monto - sumas.reduce((a, x) => a + x.monto, 0) - corrs.reduce((a, x) => a + (x.a - x.de), 0));
+    const ev = [{ f: d.fecha, t: `Inicio: «${esc(d.nombre)}»`, m: `${fmt(inicial)}`, c: '' }];
+    sumas.forEach(x => ev.push({ f: x.fecha, t: `Se sumó: «${esc(x.nombre)}»`, m: `+${fmt(x.monto)}`, c: 'suma' }));
+    corrs.forEach(x => ev.push({ f: x.fecha, t: `Corrección: ${fmt(x.de)} → ${fmt(x.a)}`, m: `${x.a > x.de ? '+' : '−'}${fmt(Math.abs(r2(x.a - x.de)))}`, c: 'suma' }));
+    abonos.forEach(x => {
+      const nota = x.nota || '', especial = /^(Se juntó|Reemplazada)/.test(nota);
+      ev.push({ f: x.fecha, t: x.comp ? (especial ? esc(nota) : `Descontado: «${esc(nota)}»`) : (debo ? 'Abonaste' : 'Te abonaron'), m: `−${fmt(x.monto)}`, c: x.comp ? 'comp' : '' });
+    });
+    const pendCierre = pendienteDe(d);
+    if (cerrada && pendCierre > 0.004) ev.push({ f: d.fechaCierre || d.fecha, t: debo ? 'Pagaste el resto' : 'Te pagaron el resto', m: `−${fmt(pendCierre)}`, c: '' });
+    if (ev.length > 1) {
+      ev.sort((a, b) => a.f - b.f);
       fichas += `<div class="abonos-lista"><div class="t">Historial de la deuda</div>` +
-        `<div class="abono"><span>${fmtFecha(d.fecha)}<small>Inicio: «${esc(d.nombre)}»</small></span><b>${fmt(inicial)}</b></div>` +
-        sumas.map(x => `<div class="abono suma"><span>${fmtFecha(x.fecha)}<small>Se sumó: «${esc(x.nombre)}»</small></span><b>+${fmt(x.monto)}</b></div>`).join('') + '</div>';
+        ev.map(x => `<div class="abono ${x.c}"><span>${fmtFecha(x.f)}<small>${x.t}</small></span><b>${x.m}</b></div>`).join('') + '</div>';
     }
-    $('detDeudaFichas').innerHTML = fichas + (abonos.length ? `<div class="abonos-lista"><div class="t">Abonos</div>` +
-      abonos.map(x => `<div class="abono${x.comp ? ' comp' : ''}"><span>${fmtFecha(x.fecha)}${x.comp ? `<small>Descontado: «${esc(x.nota || '')}»</small>` : ''}</span><b>${fmt(x.monto)}</b></div>`).join('') + '</div>' : '');
+    $('detDeudaFichas').innerHTML = fichas;
     $('btnSaldar').hidden = cerrada;
     $('btnAbono').hidden = cerrada;
+    $('btnCorregir').hidden = cerrada;
     $('btnSaldar').textContent = debo ? '✓ Ya pagué' : '✓ Ya me pagaron';
     $('btnSaldar').className = 'btn full ' + (debo ? 'rojo' : 'verde');
     $('btnBorrarDeuda').textContent = cerrada ? 'Quitar del historial' : 'Eliminar';
@@ -2676,7 +2700,7 @@
     if (d.vinculando && !cerrada) {
       $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(nombreContacto(d.vinculando.con, d.persona))} acepte vincular esta deuda.
         <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
-      $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true;
+      $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true; $('btnCorregir').hidden = true;
       $('btnCancelarSol').onclick = () => cancelarVinculo(d);
     }
     const pendC = d.compartida && d.compartida.pend, esperaAlta = d.compartida && d.compartida.estado === 'pendiente' && d.compartida.rol === 'yo';
@@ -2685,7 +2709,7 @@
       const quien = esc(nombreContacto(d.compartida.con, d.persona));
       $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ ${pendC ? `Esperando a ${quien}: ${esc(textoAccion(pendC.accion, pendC.monto))}.` : `Esperando que ${quien} acepte esta deuda.`}
         <button type="button" class="link" id="btnCancelarSol" style="display:block;padding:8px 0 0">Cancelar solicitud</button></div>`);
-      $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true;
+      $('btnSaldar').hidden = true; $('btnAbono').hidden = true; $('btnBorrarDeuda').hidden = true; $('btnCorregir').hidden = true;
       $('btnCancelarSol').onclick = () => cancelarSolicitud(d);
     } else {
       $('btnBorrarDeuda').hidden = false;
@@ -2779,6 +2803,42 @@
     detallePaso(2);
   };
 
+  // Corregir el monto total (se mantienen los abonos). En «me deben» la diferencia ajusta tu gasto; en «debo» no cambia tu ganancia hasta que pagues.
+  let corrDelta = 0;
+  $('btnCorregir').onclick = () => {
+    const d = deudaSel; if (!d) return;
+    const ab = abonadoDe(d);
+    $('pistaCorr').textContent = `Hoy: ${fmt(d.monto)}${ab > 0 ? ` · ya ${d.tipo === 'medeben' ? 'te abonaron' : 'abonaste'} ${fmt(ab)}` : ''}.`;
+    $('dCorr').value = ''; $('errCorr').textContent = '';
+    detallePaso('c');
+    setTimeout(() => { $('dCorr').focus(); pistaMonto($('dCorr')); }, 50);
+  };
+  $('btnCancelarCorr').onclick = () => detallePaso(1);
+  $('dCorr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnContinuarCorr').click(); } });
+  $('btnContinuarCorr').onclick = () => {
+    const d = deudaSel; if (!d) return;
+    const n = r2(parseMonto($("dCorr").value)), ab = r2(abonadoDe(d));
+    if (!(n > 0)) { $('errCorr').textContent = 'Escribe un monto mayor a 0.'; return; }
+    if (n === r2(d.monto)) { $('errCorr').textContent = 'Es el mismo monto que ya tiene.'; return; }
+    if (n <= ab) { $('errCorr').textContent = `Ya se abonaron ${fmt(ab)}: el monto debe ser mayor. Si ya está pagada, usa «${d.tipo === 'debo' ? 'Ya pagué' : 'Ya me pagaron'}».`; return; }
+    corrDelta = r2(n - d.monto); accion = 'corregir';
+    document.activeElement && document.activeElement.blur();
+    $('detDeudaAviso').className = 'aviso ok';
+    $('detDeudaAviso').textContent = `¿Cambiar el monto de ${fmt(d.monto)} a ${fmt(n)}? Quedarán ${fmt(r2(n - ab))} pendientes.` +
+      (d.tipo === 'medeben' ? ` Se registrará un ${corrDelta > 0 ? 'gasto' : 'ingreso'} de ${fmt(Math.abs(corrDelta))} como corrección.` : ' Tu ganancia no cambia hasta que pagues.');
+    $('btnConfirmarPaso2').textContent = 'Sí, corregir';
+    $('btnConfirmarPaso2').className = 'btn verde';
+    detallePaso(2);
+  };
+  function aplicarCorreccion(d, delta) {
+    delta = r2(delta); if (!delta) return;
+    const ahora = Date.now(), de = r2(d.monto);
+    d.monto = r2(d.monto + delta);
+    d.correcciones = (d.correcciones || []).concat({ de, a: d.monto, fecha: ahora });
+    if (d.tipo === 'medeben') movs.push({ id: nuevoId(), tipo: delta > 0 ? 'gasto' : 'ingreso', categoria: 'Deuda', nombre: `Corrección · ${d.nombre} · ${d.persona}`, monto: Math.abs(delta), fecha: ahora, deudaId: d.id });
+    guardar(movs); guardarDeudas();
+  }
+
   $('btnBorrarDeuda').onclick = () => {
     const d = deudaSel; if (!d) return; accion = 'borrar';
     $('detDeudaAviso').className = 'aviso';
@@ -2798,7 +2858,11 @@
   $('btnConfirmarPaso2').onclick = () => {
     const d = deudaSel; if (!d || !accion) return;
     // Deuda compartida (aceptada por los dos): abono, «Ya pagué» o eliminar esperan la confirmación de la otra persona
-    if (compartidaActiva(d)) { pedirAccion(d, accion, { monto: abonoMonto, gastado, pago: pagoGasto }); deudaSel = null; accion = null; gastado = null; return; }
+    if (compartidaActiva(d)) { pedirAccion(d, accion, { monto: abonoMonto, gastado, pago: pagoGasto, delta: corrDelta }); deudaSel = null; accion = null; gastado = null; return; }
+    if (accion === 'corregir') {
+      aplicarCorreccion(d, corrDelta); accion = null; cerrarHoja(); pintarDeudas(); pintarInicio();
+      toast(`Monto corregido a ${fmt(d.monto)}`); return;
+    }
     const snapD = foto(), compD = metasCompletas();
     if (accion === 'saldar') {
       const debo = d.tipo === 'debo';
@@ -3420,7 +3484,8 @@
     const hoy = new Date();
     const f = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     const nombre = `Cuadre-respaldo-${f}.json`;
-    const datos = JSON.stringify({ app: 'Cuadre', version: 2, exportado: Date.now(), movimientos: movs, deudas, metas, logradas, categorias: catsData, aporteNombre: receptor }, null, 1);
+    const datos = JSON.stringify({ app: 'Cuadre', version: 3, exportado: Date.now(), movimientos: movs, deudas, metas, logradas, categorias: catsData, aporteNombre: receptor,
+      cuentaUid: cuenta.uid || undefined, aplicadas, enviadas, apodos }, null, 1);
     const marcar = () => { try { localStorage.setItem(KEY_RESP, String(Date.now())); } catch (e) {} pintarUltimo(); };
     try {
       const file = new File([datos], nombre, { type: 'application/json' });
@@ -3440,6 +3505,7 @@
     } catch (e) { toast('No se pudo exportar'); }
   };
 
+  let vincPend = null, extrasPend = null;
   let apoNombrePend = '', pendientes = null, deudasPend = [], metasPend = [], catsPend = null, logradasPend = [];
   $('btnImportar').onclick = () => { $('inArchivo').value = ''; $('inArchivo').click(); };
   $('inArchivo').addEventListener('change', async () => {
@@ -3448,12 +3514,23 @@
       const d = JSON.parse(await file.text());
       const lista = Array.isArray(d) ? d : (d.movimientos || []);
       if (!Array.isArray(lista)) throw 0;
+      // Los vínculos (con quién está compartida cada deuda) solo se restauran en la misma cuenta
+      vincPend = typeof d.cuentaUid === 'string' && (!cuenta.uid || cuenta.uid === d.cuentaUid) ? d.cuentaUid : null;
+      const S = v => (v ? String(v).slice(0, 60) : undefined);
+      const vinc = x => !vincPend ? {} : {
+        contacto: S(x.contacto),
+        compartida: x.compartida && x.compartida.id ? { id: S(x.compartida.id), con: S(x.compartida.con), estado: ['pendiente', 'aceptada'].includes(x.compartida.estado) ? x.compartida.estado : 'aceptada', rol: x.compartida.rol === 'otro' ? 'otro' : 'yo',
+          pend: x.compartida.pend && x.compartida.pend.id ? { id: S(x.compartida.pend.id), accion: S(x.compartida.pend.accion), monto: r2(+x.compartida.pend.monto || 0), gastado: x.compartida.pend.gastado != null ? r2(+x.compartida.pend.gastado) : null, pago: S(x.compartida.pend.pago) || 'Efectivo', delta: x.compartida.pend.delta != null ? r2(+x.compartida.pend.delta) : undefined } : undefined } : undefined,
+        vinculando: x.vinculando && x.vinculando.id ? { id: S(x.vinculando.id), con: S(x.vinculando.con) } : undefined,
+        cerradaPor: S(x.cerradaPor) };
       const dVal = (Array.isArray(d.deudas) ? d.deudas : []).filter(x => x && x.id && (x.tipo === 'debo' || x.tipo === 'medeben') && typeof x.nombre === 'string' && typeof x.persona === 'string' && +x.monto > 0)
         .map(x => ({ id: String(x.id), tipo: x.tipo, nombre: x.nombre.slice(0, 40), persona: x.persona.slice(0, 30), monto: Math.round(+x.monto * 100) / 100, fecha: +x.fecha || Date.now(), movId: x.movId ? String(x.movId) : undefined,
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
-          abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined })) : undefined,
+          abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined, sid: vincPend ? S(a.sid) : undefined })) : undefined,
+          correcciones: Array.isArray(x.correcciones) ? x.correcciones.filter(c => c && +c.a > 0).map(c => ({ de: r2(+c.de), a: r2(+c.a), fecha: +c.fecha || Date.now() })) : undefined,
           nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined, reemplazada: x.reemplazada ? true : undefined,
-          sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40) })) : undefined }));
+          sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40), sid: vincPend ? S(a.sid) : undefined })) : undefined,
+          ...vinc(x) }));
       const dIds = new Set(deudas.map(x => x.id));
       deudasPend = dVal.filter(x => !dIds.has(x.id));
       catsPend = d.categorias && typeof d.categorias === 'object' ? d.categorias : null;
@@ -3468,7 +3545,9 @@
         .map(m => ({ id: String(m.id), tipo: m.tipo, categoria: typeof m.categoria === 'string' ? m.categoria.slice(0, 30) : undefined, nombre: m.nombre.slice(0, 40), monto: Math.round(+m.monto * 100) / 100, fecha: +m.fecha || Date.now(), deudaId: m.deudaId ? String(m.deudaId) : undefined, metaId: m.metaId ? String(m.metaId) : undefined,
           pago: m.tipo === 'gasto' && typeof m.pago === 'string' && m.pago && m.pago !== 'Efectivo' ? m.pago.slice(0, 24) : undefined,
           comision: m.tipo === 'aporte' && +m.comision > 0 ? r2(+m.comision) : m.tipo === 'aporte' ? 0 : undefined,
-          desc: m.tipo !== 'aporte' && typeof m.desc === 'string' && m.desc.trim() ? m.desc.slice(0, 300) : undefined }));
+          desc: m.tipo !== 'aporte' && typeof m.desc === 'string' && m.desc.trim() ? m.desc.slice(0, 300) : undefined,
+          sid: vincPend && m.sid ? String(m.sid).slice(0, 60) : undefined }));
+      extrasPend = vincPend ? { aplicadas: d.aplicadas, enviadas: d.enviadas, apodos: d.apodos } : null;
       if (!validos.length && !dVal.length && !metasPend.length && !(Array.isArray(d.metas) && d.metas.length)) throw 0;
       const ids = new Set(movs.map(m => m.id));
       pendientes = validos.filter(m => !ids.has(m.id));
@@ -3490,6 +3569,16 @@
   $('confirmarImport').onclick = () => {
     if (!pendientes) return;
     const sinTransferencias = !movs.some(m => m.tipo === 'aporte' || esCredito(m));
+    if (vincPend) {
+      try { localStorage.setItem('cuadre_vinc_de', vincPend); } catch (e) {}
+      const obj = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+      if (extrasPend) {
+        aplicadas = Object.assign({}, obj(extrasPend.aplicadas), aplicadas); escribirJ(KEY_APLIC, aplicadas);
+        enviadas = Object.assign({}, obj(extrasPend.enviadas), enviadas); escribirJ(KEY_ENV, enviadas);
+        Object.entries(obj(extrasPend.apodos)).forEach(([k, v]) => { if (!apodos[k] && typeof v === 'string') apodos[k] = v.slice(0, 30); });
+        try { localStorage.setItem(KEY_ALIAS, JSON.stringify(apodos)); } catch (e) {}
+      }
+    }
     movs = movs.concat(pendientes); guardar(movs);
     {   // toda persona que llega en este respaldo se vuelve a preguntar, aunque antes ya se hubiera respondido
       const nuevos = new Set(deudasPend.filter(d => d && d.persona && !d.contacto).map(d => norm(d.persona)));
@@ -3682,6 +3771,21 @@
   // Los «frecuentes» se quitaron: se borra lo que hubiera guardado
   try { localStorage.removeItem('cuadre_frecuentes_v1'); } catch (e) {}
 
+  // Lo que enviaste y nadie ha respondido se cancela en Firebase (para que no le lleguen solicitudes viejas al otro)
+  function cancelarMisSolicitudes() {
+    const ids = new Set();
+    deudas.forEach(d => {
+      if (d.vinculando) ids.add(d.vinculando.id);
+      if (d.compartida && d.compartida.estado === 'pendiente' && d.compartida.rol === 'yo') ids.add(d.compartida.id);
+      if (d.compartida && d.compartida.pend) ids.add(d.compartida.pend.id);
+    });
+    Object.entries(enviadas).forEach(([k, e]) => { if (e && e.estado === 'pendiente') ids.add(k); });
+    if (!ids.size || !cuenta.uid) return;
+    const hacer = () => ids.forEach(id => FB.updateDoc(FB.doc(fbDb, 'deudasComp', id), { estado: 'cancelada', avisado: true }).catch(() => {}));
+    if (FB) hacer(); else cargarFB().then(hacer).catch(() => {});
+    enviadas = {}; escribirJ(KEY_ENV, enviadas);
+  }
+
   /* =================== BORRAR TODOS LOS DATOS =================== */
   let pasoBT = 1;
   $('btnBorrarTodo').onclick = () => {
@@ -3700,6 +3804,7 @@
       return;
     }
     const snap = foto();
+    cancelarMisSolicitudes();
     movs = []; guardar(movs); deudas = []; guardarDeudas(); metas = []; guardarMetas(); logradas = []; guardarLogradas();
     receptor = ''; try { localStorage.removeItem(KEY_APO); } catch (e) {}
     catsData = {
@@ -3850,6 +3955,14 @@
       pintarCuenta(); return;
     }
     cuenta.uid = u.uid; cuenta.correo = u.email || '';
+    try {
+      const de = localStorage.getItem('cuadre_vinc_de');
+      if (de && de !== u.uid) {
+        deudas.forEach(d => { delete d.compartida; delete d.vinculando; delete d.contacto; delete d.cerradaPor; });
+        guardarDeudas(); pintarDeudas(); toast('Ese respaldo era de otra cuenta: sus deudas quedaron sin vincular.');
+      }
+      localStorage.removeItem('cuadre_vinc_de');
+    } catch (e) {}
     const ref = FB.doc(fbDb, 'usuarios', u.uid);
     let snap = null;
     try { snap = await FB.getDoc(ref); } catch (e) { snap = null; }
@@ -4012,13 +4125,16 @@
      No se aplican en ninguna app hasta que la otra persona acepta. Viajan en la misma colección, marcados con clase: 'accion'. */
   const compartidaActiva = d => !!(d.compartida && d.compartida.estado === 'aceptada' && cuenta.uid && d.estado !== 'cerrada');
   const nombreContacto = (uid, def) => { const c = contactos.find(x => x.uid === uid); return c ? c.nombre : def; };
-  const textoAccion = (a, monto) => a === 'abono' ? `abono de ${fmt(monto)}` : a === 'saldar' ? `marcar como pagada (${fmt(monto)})` : 'eliminar la deuda';
-  function pedirAccion(d, acc, { monto, gastado, pago }) {
+  const textoAccion = (a, monto) => a === 'abono' ? `abono de ${fmt(monto)}` : a === 'saldar' ? `marcar como pagada (${fmt(monto)})` : a === 'corregir' ? `corregir el monto a ${fmt(monto)}` : 'eliminar la deuda';
+  function pedirAccion(d, acc, { monto, gastado, pago, delta }) {
     const id = idCompartida(), c = d.compartida, quien = nombreContacto(c.con, d.persona);
-    const m = acc === 'abono' ? monto : acc === 'saldar' ? pendienteDe(d) : pendienteDe(d);
-    c.pend = { id, accion: acc, monto: m, gastado: gastado != null ? gastado : null, pago: pago || 'Efectivo' }; guardarDeudas();
+    const m = acc === 'abono' ? monto : acc === 'corregir' ? r2(d.monto + (delta || 0)) : pendienteDe(d);
+    c.pend = { id, accion: acc, monto: m, gastado: gastado != null ? gastado : null, pago: pago || 'Efectivo' };
+    if (acc === 'corregir') c.pend.delta = r2(delta || 0);
+    guardarDeudas();
     const datos = { clase: 'accion', accion: acc, sid: c.id, de: cuenta.uid, deNombre: cuenta.nombre, para: c.con, paraNombre: quien,
       tipoDeuda: d.tipo, nombre: d.nombre, monto: m, estado: 'pendiente', avisado: false };
+    if (acc === 'corregir') datos.delta = r2(delta || 0);
     const enviar = () => { FB.setDoc(FB.doc(fbDb, 'deudasComp', id), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar: ' + (e.code || e.message)));
       avisarPush(c.con, `Te pide confirmar un cambio en «${d.nombre}».`); };
     if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
@@ -4026,8 +4142,9 @@
     toast(`Se envió a ${quien} para que lo confirme`);
   }
   // Aplica un cambio confirmado en tu app (mismas reglas que al hacerlo a mano)
-  function aplicarAccionDeuda(d, acc, { monto, gastado, pago } = {}) {
+  function aplicarAccionDeuda(d, acc, { monto, gastado, pago, delta } = {}) {
     const ahora = Date.now();
+    if (acc === 'corregir') { aplicarCorreccion(d, +delta || 0); if (d.compartida) delete d.compartida.pend; guardarDeudas(); return; }
     if (acc === 'abono' && monto >= pendienteDe(d)) acc = 'saldar';   // si el abono cubre todo, se cierra
     if (acc === 'saldar') {
       if (d.tipo === 'debo') {
@@ -4224,8 +4341,12 @@
         const tuDebes = v.tipoDeuda === 'medeben', q = nombreContacto(v.de, v.deNombre);   // a quien lo pide le deben → tú debes
         const t = v.accion === 'abono' ? (tuDebes ? `${q} registró que le abonaste ${fmt(v.monto)}` : `${q} dice que te abonó ${fmt(v.monto)}`)
           : v.accion === 'saldar' ? (tuDebes ? `${q} registró que ya le pagaste` : `${q} dice que ya te pagó`)
+          : v.accion === 'corregir' ? `${q} quiere corregir el monto a ${fmt(v.monto)}`
           : `${q} quiere eliminar una deuda`;
-        it.push({ k: 'acc', v, titulo: t, texto: `«${v.nombre}» · ${fmt(v.monto)}${v.accion === 'borrar' ? ' pendientes. Se quitará de las dos apps.' : ''}` });
+        const dc = v.accion === 'corregir' && deudas.find(y => y.compartida && y.compartida.id === v.sid && y.estado !== 'cerrada');
+        it.push({ k: 'acc', v, titulo: t, texto: v.accion === 'corregir'
+          ? `«${v.nombre}» · ${dc ? `de ${fmt(dc.monto)} a ${fmt(r2(dc.monto + (+v.delta || 0)))}` : `${v.delta > 0 ? '+' : '−'}${fmt(Math.abs(+v.delta || 0))}`}. Los abonos se mantienen.`
+          : `«${v.nombre}» · ${fmt(v.monto)}${v.accion === 'borrar' ? ' pendientes. Se quitará de las dos apps.' : ''}` });
         return;
       }
       const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';   // al revés para quien la recibe
@@ -4305,7 +4426,7 @@
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
       if (si && !aplicadas[v.id]) {
         const d = deudas.find(y => y.compartida && y.compartida.id === v.sid && y.estado !== 'cerrada');
-        if (d) aplicarAccionDeuda(d, v.accion, { monto: v.monto });
+        if (d) aplicarAccionDeuda(d, v.accion, { monto: v.monto, delta: v.delta });
         toast('Confirmado');
       } else if (!si) toast('Rechazado. Se le avisará.');
       aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
