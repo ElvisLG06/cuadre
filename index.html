@@ -2658,7 +2658,8 @@
     const abonos = d.abonos || [];
     if (abonos.length && !cerrada) fichas += `<div class="ficha"><span>Pendiente</span><b class="${debo ? 'neg' : 'pos'}">${fmt(pendienteDe(d))}</b></div>`;
     if (cerrada) {
-      fichas += `<div class="ficha"><span>${d.compensada ? 'Saldada por descuento' : debo ? 'Pagada' : 'Me pagaron'}</span><b>${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`;
+      if (d.unida) { const u = deudas.find(x => x.id === d.unida); fichas += `<div class="ficha"><span>Se juntó con</span><b>${esc(u ? u.nombre : 'otra deuda')} · ${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`; }
+      else fichas += `<div class="ficha"><span>${d.compensada ? 'Saldada por descuento' : debo ? 'Pagada' : 'Me pagaron'}</span><b>${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`;
       if (debo && d.gastado != null) {
         fichas += `<div class="ficha"><span>Gastado del préstamo</span><b class="neg">${fmt(d.gastado)}</b></div>`;
         if (d.gastado < d.monto) fichas += `<div class="ficha"><span>Devuelto sin usar</span><b>${fmt(r2(d.monto - d.gastado))}</b></div>`;
@@ -4053,7 +4054,20 @@
     if (v.clase === 'vincular') {
       const d = deudas.find(x => x.vinculando && x.vinculando.id === sid), quien = nombreContacto(v.para, v.paraNombre);
       if (d) {
-        if (v.estado === 'aceptada') {
+        const dest = v.estado === 'aceptada' && v.unidaA && deudas.find(x => x !== d && x.estado !== 'cerrada' &&
+          ((x.compartida && x.compartida.id === v.unidaA) || (x.vinculando && x.vinculando.id === v.unidaA)));
+        if (dest) {
+          if (dest.vinculando) {   // su aceptación aún no se procesó aquí: se convierte primero
+            dest.contacto = v.para; dest.persona = quien; dest.compartida = { id: v.unidaA, con: v.para, estado: 'aceptada', rol: 'yo' }; delete dest.vinculando;
+          }
+          const ahora = Date.now(), m = r2(+v.monto || pendienteDe(d));
+          dest.monto = r2(dest.monto + m);
+          dest.sumas = (dest.sumas || []).concat({ monto: m, fecha: ahora, nombre: d.nombre, sid });
+          const resto = pendienteDe(d);
+          if (resto > 0) d.abonos = (d.abonos || []).concat({ monto: resto, fecha: ahora, comp: true, nota: `Se juntó con «${dest.nombre}»` });
+          d.contacto = v.para; d.persona = quien; d.estado = 'cerrada'; d.fechaCierre = ahora; d.unida = dest.id;
+          infosComp.push({ ic: '✅', titulo: `${quien} aceptó vincular «${v.nombre}»`, texto: `Se sumó a «${dest.nombre}»: ahora es una sola deuda compartida con ${quien}.` });
+        } else if (v.estado === 'aceptada') {
           d.contacto = v.para; d.persona = quien; d.compartida = { id: sid, con: v.para, estado: 'aceptada', rol: 'yo' };
           infosComp.push({ ic: '✅', titulo: `${quien} aceptó vincular «${v.nombre}»`, texto: 'Ahora es una deuda compartida en las dos apps.' });
         } else infosComp.push({ ic: '✕', titulo: `${quien} no aceptó vincular «${v.nombre}»`, texto: 'La deuda sigue en tu app como estaba, sin vincular.' });
@@ -4309,13 +4323,24 @@
       if (si) { toast(`${x.v.deNombre} ahora es tu contacto`); avisar(x.v.de, 'Aceptó tu solicitud de contacto.'); }
     } else if (x.k === 'vin') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
+      let unidaA = null;
       if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
-        registrarDeuda({ tipo: v.tipo === 'medeben' ? 'debo' : 'medeben', nombre: v.nombre, p: { nombre: nombreContacto(v.de, v.deNombre), uid: v.de }, monto: v.monto,
-          sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' }, sinCruce: true });
-        toast('Deuda vinculada');
+        const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben', p = { nombre: nombreContacto(v.de, v.deNombre), uid: v.de };
+        const dest = deudas.find(d => d.estado !== 'cerrada' && d.tipo === tipo && d.compartida && d.compartida.con === v.de && d.compartida.estado === 'aceptada' && !d.compartida.pend);
+        if (dest) {   // una sola deuda por contacto: se suma a la que ya existe
+          const ahora = Date.now();
+          dest.monto = r2(dest.monto + v.monto);
+          dest.sumas = (dest.sumas || []).concat({ monto: r2(v.monto), fecha: ahora, nombre: v.nombre, sid: v.id });
+          if (tipo === 'medeben') movs.push({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${v.nombre} · ${p.nombre}`, monto: r2(v.monto), fecha: ahora, deudaId: dest.id, sid: v.id });
+          unidaA = dest.compartida.id; guardar(movs); guardarDeudas();
+          toast(`Vinculada y sumada a «${dest.nombre}»`);
+        } else {
+          registrarDeuda({ tipo, nombre: v.nombre, p, monto: v.monto, sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' }, sinCruce: true });
+          toast('Deuda vinculada');
+        }
       } else if (!si) toast('No aceptada. Se le avisará.');
       aplicadas[v.id] = si ? 'aceptada' : 'rechazada'; escribirJ(KEY_APLIC, aplicadas);
-      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), { estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() })
+      if (FB) FB.updateDoc(FB.doc(fbDb, 'deudasComp', v.id), Object.assign({ estado: si ? 'aceptada' : 'rechazada', avisado: false, respondida: FB.serverTimestamp() }, unidaA ? { unidaA } : {}))
         .catch(er => toast('No se pudo enviar tu respuesta: ' + (er.code || er.message)));
       avisar(v.de, `${si ? '✅ Aceptó' : '✕ No aceptó'} «${v.nombre}».`);
       pintarDeudas(); pintarInicio();
