@@ -582,6 +582,7 @@
   .campo.monto input { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .error { color: var(--red); font-size: 13px; min-height: 18px; margin: -4px 0 6px 4px; }
   .botones { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 6px; }
+  #cancelarReceptor[hidden] + #guardarReceptor { grid-column: 1 / -1; }
   .btn { height: 54px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 600; color: #fff; }
   .btn.sec { background: var(--surface-2); color: var(--text); }
   .btn.verde { background: var(--green); }
@@ -1271,7 +1272,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
-    <p class="version-app">Cuadre · versión <b>35</b></p>
+    <p class="version-app">Cuadre · versión <b>36</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
@@ -1534,6 +1535,7 @@
   <form class="hoja" id="hojaReceptor" autocomplete="off">
     <div class="agarre"></div>
     <h3>¿A quién le transfieres?</h3>
+    <p class="det" id="rObligatorio" hidden><b>Para empezar, escribe a quién le transfieres dinero.</b> Así tendrás desde ya el tipo de pago «Crédito de …» en tus gastos.</p>
     <p class="det">Es el nombre que verás en «Transferencias a …» y en el tipo de pago «Crédito de …». Puedes cambiarlo cuando quieras.</p>
     <label class="campo">
       <span>Nombre</span>
@@ -2066,7 +2068,8 @@
 
   /* ---------- Hojas inferiores ---------- */
   let hojaAbierta = null;
-  function abrirHoja(el) { hojaAbierta = el; $('velo').classList.add('on'); el.classList.add('on'); el.querySelectorAll('input[inputmode="decimal"]').forEach(pistaMonto); }
+  let hojaObligatoria = null;   // mientras esté abierta no se puede cerrar ni tapar con otra
+  function abrirHoja(el) { if (hojaObligatoria && el !== hojaObligatoria) return; hojaAbierta = el; $('velo').classList.add('on'); el.classList.add('on'); el.querySelectorAll('input[inputmode="decimal"]').forEach(pistaMonto); }
   /* ----- Montos: entiende "1,500" (mil quinientos), "1500.50", "1,500.50", "12,5" y "1.500,50" ----- */
   function leerMonto(v) {
     let t = String(v == null ? '' : v).replace(/[^0-9.,]/g, '');
@@ -2086,7 +2089,7 @@
   }
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[inputmode="decimal"]')) pistaMonto(e.target); });
   function cerrarHoja() {
-    if (!hojaAbierta) return;
+    if (!hojaAbierta || hojaAbierta === hojaObligatoria) return;
     if (hojaAbierta.id === 'hojaComp' && typeof sigComp === 'function') compCerradoSig = sigComp();
     document.activeElement && document.activeElement.blur();
     hojaAbierta.classList.remove('on'); $('velo').classList.remove('on'); hojaAbierta = null;
@@ -3493,6 +3496,7 @@
   $('cancelarImport').onclick = () => { pendientes = null; cerrarHoja(); };
   $('confirmarImport').onclick = () => {
     if (!pendientes) return;
+    const sinTransferencias = !movs.some(m => m.tipo === 'aporte' || esCredito(m));
     movs = movs.concat(pendientes); guardar(movs);
     {   // toda persona que llega en este respaldo se vuelve a preguntar, aunque antes ya se hubiera respondido
       const nuevos = new Set(deudasPend.filter(d => d && d.persona && !d.contacto).map(d => norm(d.persona)));
@@ -3513,7 +3517,7 @@
       });
       guardarCats(); catsPend = null;
     }
-    if (!receptor && apoNombrePend) { receptor = apoNombrePend; try { localStorage.setItem(KEY_APO, receptor); } catch (e) {} }
+    if (apoNombrePend && (!receptor || sinTransferencias)) { receptor = apoNombrePend; try { localStorage.setItem(KEY_APO, receptor); } catch (e) {} }
     pendientes = null; deudasPend = [];
     cerrarHoja(); pintarLista(); pintarDeudas(); pintarInicio();
     toast('Respaldo importado');
@@ -3717,6 +3721,7 @@
     $('inicio').classList.remove('off');
     pintarInicio();
     setTimeout(() => toastDeshacer('Se borraron todos los datos', snap), 300);
+    setTimeout(pedirReceptor, 700);
   };
 
   /* =================== APORTES =================== */
@@ -3759,6 +3764,14 @@
   }
   $('editarReceptor').onclick = () => abrirReceptor(false);
   $('cancelarReceptor').onclick = () => { trasReceptor = false; cerrarHoja(); };
+  // Al entrar: si aún no hay nombre para Transferencias, hay que ponerlo sí o sí
+  function pedirReceptor() {
+    if (receptor) return;
+    if (hojaAbierta && hojaAbierta !== $('hojaReceptor')) cerrarHoja();
+    $('rObligatorio').hidden = false; $('cancelarReceptor').hidden = true;
+    abrirReceptor(false); hojaObligatoria = $('hojaReceptor');
+    setTimeout(() => $('rNombre').focus(), 400);
+  }
   $('hojaReceptor').addEventListener('submit', e => {
     e.preventDefault();
     const n = $('rNombre').value.trim().replace(/\s+/g, ' ');
@@ -3766,7 +3779,10 @@
     const antes = receptor;
     receptor = n.slice(0, 20);
     try { localStorage.setItem(KEY_APO, receptor); } catch (e) {}
+    const eraObligatoria = !!hojaObligatoria;
+    hojaObligatoria = null; $('rObligatorio').hidden = true; $('cancelarReceptor').hidden = false;
     cerrarHoja(); pintarInicio();
+    if (eraObligatoria) { toast(`Listo: ya tienes «Crédito de ${receptor}»`); setTimeout(revisarAvisos, 600); }
     if ($('aportes').classList.contains('on')) pintarAportes();
     if ($('movimientos').classList.contains('on')) pintarLista();
     if (trasReceptor) { trasReceptor = false; setTimeout(() => abrirForm('aporte', null), 300); }
@@ -4590,6 +4606,7 @@
   // Quitar la animación de entrada (mínimo ~1.1 s para que se vea completa)
   const splash = $('splash');
   setTimeout(() => { splash.classList.add('fuera'); setTimeout(() => splash.remove(), 420); }, 1150);
+  setTimeout(pedirReceptor, 1300);
   setTimeout(revisarAvisos, 1700);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(revisarAvisos, 600); });
 
