@@ -202,28 +202,6 @@
   .aviso-card small { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
   .aviso-card button { margin-top: 8px; border: 0; background: none; color: var(--green); font-size: 14.5px; font-weight: 600; font-family: inherit; padding: 0; }
 
-  /* Frecuentes */
-  .frec-wrap { margin: -4px -22px 14px; }
-  .frec-wrap .t { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin: 0 26px 8px; }
-  .frec-fila { display: flex; gap: 8px; overflow-x: auto; padding: 0 22px 2px; scrollbar-width: none; }
-  .frec-fila::-webkit-scrollbar { display: none; }
-  .frec {
-    flex-shrink: 0; border: 1.5px solid var(--surface-2); background: var(--bg); color: var(--text); border-radius: 14px;
-    padding: 8px 12px; font-family: inherit; text-align: left; transition: border-color .15s, background .15s;
-  }
-  .frec b { display: block; font-size: 14px; font-weight: 600; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .frec small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; }
-  .frec.on { border-color: var(--green); background: var(--green-soft); }
-  .frec.nuevo { border-style: dashed; color: var(--green); display: flex; align-items: center; }
-  .frec.nuevo b { color: var(--green); }
-  #hojaForm.gasto .frec.nuevo, #hojaForm.gasto .frec.nuevo b { color: var(--red); }
-  .frec-acc { display: flex; align-items: center; gap: 14px; margin: 10px 26px 0; font-size: 13.5px; color: var(--muted); }
-  .frec-acc .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .frec-acc button { border: 0; background: none; font-family: inherit; font-size: 14px; font-weight: 600; padding: 2px 0; color: var(--green); flex-shrink: 0; }
-  .frec-acc button.rojo { color: var(--red); }
-  #frecEleccion .det { margin: 0 0 12px; }
-  #frecEleccion .btn-link { display: block; margin: 4px auto 0; color: var(--muted); }
-  #hojaForm.gasto .frec.on { border-color: var(--red); background: var(--red-soft); }
   /* Toast con Deshacer */
   .toast { display: flex; align-items: center; gap: 14px; }
   .toast button { border: 0; background: none; color: var(--green); font-size: 15px; font-weight: 700; font-family: inherit; padding: 0; }
@@ -698,7 +676,7 @@
   .meta-card.dragging { background: #fff; box-shadow: 0 18px 40px rgba(21,23,28,.18), 0 0 0 2px rgba(62,158,79,.5); }
   .top h2 { font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
   .chip { border-color: #D5D7D0; }
-  .frec, .vacio-sec, .cat-agregar { border-color: #D5D7D0; }
+  .vacio-sec, .cat-agregar { border-color: #D5D7D0; }
   .pill { height: 54px; font-weight: 700; }
   .item:active, .opcion:active, .cat-fila:active { background: var(--surface-2); }
 
@@ -707,8 +685,6 @@
   .tag.aporte { background: var(--oro-soft); color: var(--oro-txt); }
   .btn.oro { background: #A87B24; color: #fff; }
   .resumen.aporte { box-shadow: inset 4px 0 0 var(--oro); }
-  #hojaForm.aporte .frec.nuevo, #hojaForm.aporte .frec.nuevo b { color: var(--oro-txt); }
-  #hojaForm.aporte .frec.on { border-color: var(--oro); background: var(--oro-soft); }
   .segmento button.on[data-t="aporte"] { color: var(--oro-txt); }
   #segTipo { grid-template-columns: repeat(4, 1fr); }
   #segTipo button { font-size: 14px; }
@@ -847,7 +823,7 @@
   html.oscuro .segmento .indicador { background: #343B48 !important; box-shadow: none; }
   html.oscuro .periodo.todo .per-todo, html.oscuro .periodo:not(.todo) .per-mes { background: #343B48; box-shadow: none; }
   html.oscuro .meta-card.dragging { background: #2A303B; }
-  html.oscuro .chip, html.oscuro .frec, html.oscuro .vacio-sec, html.oscuro .cat-agregar { border-color: #3A404B; }
+  html.oscuro .chip, html.oscuro .vacio-sec, html.oscuro .cat-agregar { border-color: #3A404B; }
   html.oscuro .card-gan, html.oscuro #barras .barras, html.oscuro .fila-apo { background: var(--surface); }
   html.oscuro .barra .sep { background: var(--surface); }
   html.oscuro .ch.ing { background: #1F3524; color: #7FD38A; }
@@ -1183,11 +1159,6 @@
   <form class="hoja" id="hojaForm" autocomplete="off">
     <div class="agarre"></div>
     <h3 id="tituloForm">Nuevo ingreso</h3>
-    <div class="frec-wrap" id="frecWrap" hidden>
-      <div class="t">Frecuentes</div>
-      <div class="frec-fila" id="frecFila"></div>
-      <div class="frec-acc" id="frecAcc" hidden></div>
-    </div>
     <label class="campo" id="campoCat">
       <span>Categoría</span>
       <div class="select-wrap">
@@ -1227,14 +1198,6 @@
     </label>
     <div class="nota-bloqueo" id="notaBloqueo" hidden>Este movimiento viene de una deuda: solo puedes cambiar el nombre y la fecha.</div>
     <div class="error" id="errForm"></div>
-    <div id="frecEleccion" hidden>
-      <p class="det" id="frecEleccionTxt">Es un frecuente nuevo. ¿Qué quieres hacer?</p>
-      <div class="acciones-deuda">
-        <button type="button" class="btn sec full" id="frecSolo">⭐ Solo guardar en frecuentes</button>
-        <button type="button" class="btn verde full" id="frecRegistrar">Guardar y registrar ahora</button>
-      </div>
-      <button type="button" class="btn-link" id="frecVolver">Volver</button>
-    </div>
     <div class="botones" id="botonesForm">
       <button type="button" class="btn sec" id="cancelarForm">Cancelar</button>
       <button type="submit" class="btn verde" id="guardarForm">Guardar</button>
@@ -1513,7 +1476,6 @@
       </div></details>
       <details><summary>➕ Ingresos y gastos</summary><div class="cuerpo">
         <p>Toca <b>Ingreso</b> o <b>Gasto</b>, elige la <b>categoría</b>, el monto y la fecha. El nombre es opcional: si lo dejas vacío se guarda con el nombre de la categoría. En <b>Otros</b> el nombre es obligatorio.</p>
-        <p><b>Frecuentes:</b> guarda lo que se repite (tu sueldo, el alquiler…) con <b>+ Nuevo frecuente</b>. Luego solo tócalo y se llenan los datos; tócalo otra vez para limpiarlos. Con un frecuente seleccionado puedes <b>Editarlo</b> o <b>Eliminarlo</b>.</p>
       </div></details>
       <details><summary>📋 Movimientos</summary><div class="cuerpo">
         <p>Tu historial agrupado por día. Filtra por <b>Ingresos / Gastos</b> y por categoría; abajo verás el total del filtro. Usa la 🔍 para buscar.</p>
@@ -2187,7 +2149,6 @@
     pintarPista();
     $('hojaForm').classList.toggle('gasto', tipo === 'gasto');
     $('hojaForm').classList.toggle('aporte', apo);
-    pintarFrecuentes(m ? null : tipo);
     abrirHoja($('hojaForm'));
   }
   document.querySelectorAll('.pill[data-tipo]').forEach(b => b.onclick = () => abrirForm(b.dataset.tipo, null));
@@ -2238,7 +2199,6 @@
     if (tipoActual === 'gasto') pago = $('inPago').value || 'Efectivo';
     const extra = tipoActual === 'aporte' ? { comision } : tipoActual === 'gasto' ? { pago } : {};
     const desc = tipoActual === 'aporte' ? '' : $('inDesc').value.trim().slice(0, 300);
-    if (!editId && manejarFrecuente({ categoria, nombre, monto: Math.round(monto * 100) / 100, ...extra })) return;
     if (tipoActual !== 'aporte') { if (desc) extra.desc = desc; }
     const original = editId ? movs.find(x => x.id === editId) : null;
     // Transferencia + comisión no puede ser mayor a la ganancia actual (al editar, se cuenta lo que ya tenía)
@@ -3005,7 +2965,6 @@
           if (tipoCats === 'pagos') { if (m.tipo === 'gasto' && m.pago === viejo) m.pago = nombre; }
           else if (m.tipo === tipoCats && m.categoria === viejo) { m.categoria = nombre; if (m.nombre === viejo) m.nombre = nombre; }
         });
-        if (tipoCats === 'pagos') { frecuentes.forEach(f => { if (f.pago === viejo) f.pago = nombre; }); guardarFrec(); }
         guardar(movs);
       }
       catEdit.nombre = nombre;
@@ -3435,7 +3394,7 @@
     const hoy = new Date();
     const f = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     const nombre = `Cuadre-respaldo-${f}.json`;
-    const datos = JSON.stringify({ app: 'Cuadre', version: 2, exportado: Date.now(), movimientos: movs, deudas, metas, logradas, categorias: catsData, frecuentes, aporteNombre: receptor }, null, 1);
+    const datos = JSON.stringify({ app: 'Cuadre', version: 2, exportado: Date.now(), movimientos: movs, deudas, metas, logradas, categorias: catsData, aporteNombre: receptor }, null, 1);
     const marcar = () => { try { localStorage.setItem(KEY_RESP, String(Date.now())); } catch (e) {} pintarUltimo(); };
     try {
       const file = new File([datos], nombre, { type: 'application/json' });
@@ -3455,7 +3414,7 @@
     } catch (e) { toast('No se pudo exportar'); }
   };
 
-  let apoNombrePend = '', pendientes = null, deudasPend = [], metasPend = [], catsPend = null, logradasPend = [], frecPend = [];
+  let apoNombrePend = '', pendientes = null, deudasPend = [], metasPend = [], catsPend = null, logradasPend = [];
   $('btnImportar').onclick = () => { $('inArchivo').value = ''; $('inArchivo').click(); };
   $('inArchivo').addEventListener('change', async () => {
     const file = $('inArchivo').files[0]; if (!file) return;
@@ -3473,9 +3432,6 @@
       deudasPend = dVal.filter(x => !dIds.has(x.id));
       catsPend = d.categorias && typeof d.categorias === 'object' ? d.categorias : null;
       apoNombrePend = typeof d.aporteNombre === 'string' ? d.aporteNombre.trim().slice(0, 20) : '';
-      const fIds = new Set(frecuentes.map(x => x.id));
-      frecPend = (Array.isArray(d.frecuentes) ? d.frecuentes : []).filter(x => x && x.id && !fIds.has(String(x.id)) && (x.tipo === 'ingreso' || x.tipo === 'gasto' || x.tipo === 'aporte') && typeof x.nombre === 'string' && typeof x.categoria === 'string' && +x.monto > 0)
-        .map(x => ({ id: String(x.id), tipo: x.tipo, categoria: x.categoria.slice(0, 24), nombre: x.nombre.slice(0, 40), monto: r2(+x.monto) }));
       const mIds = new Set(metas.map(x => x.id));
       metasPend = (Array.isArray(d.metas) ? d.metas : []).filter(x => x && x.id && typeof x.nombre === 'string' && +x.monto > 0 && !mIds.has(String(x.id)))
         .map(x => ({ id: String(x.id), nombre: x.nombre.slice(0, 30), monto: r2(+x.monto), fecha: +x.fecha || Date.now() }));
@@ -3490,14 +3446,13 @@
       if (!validos.length && !dVal.length && !metasPend.length && !(Array.isArray(d.metas) && d.metas.length)) throw 0;
       const ids = new Set(movs.map(m => m.id));
       pendientes = validos.filter(m => !ids.has(m.id));
-      if (!pendientes.length && !deudasPend.length && !metasPend.length && !logradasPend.length && !frecPend.length) { cerrarHoja(); toast('Ya tienes todos esos datos'); return; }
+      if (!pendientes.length && !deudasPend.length && !metasPend.length && !logradasPend.length ) { cerrarHoja(); toast('Ya tienes todos esos datos'); return; }
       const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
       const partes = [];
       if (pendientes.length) partes.push(pl(pendientes.length, 'movimiento', 'movimientos'));
       if (deudasPend.length) partes.push(pl(deudasPend.length, 'deuda', 'deudas'));
       if (metasPend.length) partes.push(pl(metasPend.length, 'meta', 'metas'));
       if (logradasPend.length) partes.push(pl(logradasPend.length, 'meta lograda', 'metas logradas'));
-      if (frecPend.length) partes.push(pl(frecPend.length, 'frecuente', 'frecuentes'));
       $('detImport').textContent = `Se añadirán ${partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1] : partes[0]} que no tienes. Lo que ya tienes se mantiene.`;
       cerrarHoja();
       setTimeout(() => abrirHoja($('hojaImport')), 280);
@@ -3516,7 +3471,6 @@
     deudas = deudas.concat(deudasPend); guardarDeudas();
     metas = metas.concat(metasPend); guardarMetas(); metasPend = [];
     if (logradasPend.length) { logradas = logradas.concat(logradasPend); guardarLogradas(); logradasPend = []; }
-    if (frecPend.length) { frecuentes = frecuentes.concat(frecPend); guardarFrec(); frecPend = []; }
     if (catsPend) {   // agregar las categorías del respaldo que no existan
       ['ingreso', 'gasto'].forEach(t => (catsPend[t] || []).forEach(c => {
         if (!c || typeof c.nombre !== 'string') return;
@@ -3674,13 +3628,12 @@
   });
 
   /* =================== DESHACER =================== */
-  function foto() { return JSON.stringify({ movs, deudas, metas, logradas, catsData, frecuentes }); }
+  function foto() { return JSON.stringify({ movs, deudas, metas, logradas, catsData }); }
   function restaurar(snap) {
     const d = JSON.parse(snap);
     movs = d.movs; guardar(movs); deudas = d.deudas; guardarDeudas();
     metas = d.metas; guardarMetas(); logradas = d.logradas; guardarLogradas();
     catsData = d.catsData; guardarCats();
-    if (Array.isArray(d.frecuentes)) { frecuentes = d.frecuentes; guardarFrec(); }
     pintarInicio();
     if ($('movimientos').classList.contains('on')) pintarLista();
     if ($('deudas').classList.contains('on')) pintarDeudas();
@@ -3699,134 +3652,15 @@
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 5500);
   }
 
-  /* =================== FRECUENTES (los elige el usuario) =================== */
-  const KEY_FREC = 'cuadre_frecuentes_v1';
-  let frecuentes = leer(KEY_FREC, []); if (!Array.isArray(frecuentes)) frecuentes = [];
-  const guardarFrec = () => escribir(KEY_FREC, frecuentes);
-  let frecTipo = null, frecSel = null, modoFrec = null, borrandoFrec = false;   // modoFrec: null | 'nuevo' | 'editar'
-
-  function limpiarCampos() {
-    $('inCategoria').value = tipoActual === 'aporte' ? 'Aporte' : ''; $('inNombre').value = ''; $('inMonto').value = '';
-    $('inFecha').value = isoDia(Date.now()); $('errForm').textContent = ''; $('inCom').value = ''; $('inDesc').value = '';
-    if (tipoActual === 'gasto') llenarPagos('Efectivo');
-    pintarPista(); pistaCom();
-  }
-  function textosForm() {
-    const nom = frecTipo === 'ingreso' ? 'ingreso' : frecTipo === 'aporte' ? 'transferencia' : 'gasto';
-    $('tituloForm').textContent = modoFrec === 'nuevo' ? `Nuevo frecuente · ${nom}`
-      : modoFrec === 'editar' ? 'Editar frecuente' : frecTipo === 'aporte' ? `Nueva transferencia a ${aQuien()}` : `Nuevo ${nom}`;
-    $('guardarForm').textContent = modoFrec === 'editar' ? 'Guardar frecuente' : 'Guardar';
-  }
-  function mostrarEleccion(si) { $('frecEleccion').hidden = !si; $('botonesForm').hidden = si; }
-
-  function pintarFrecuentes(tipo) {
-    const wrap = $('frecWrap');
-    frecTipo = tipo; frecSel = null; modoFrec = null; borrandoFrec = false; mostrarEleccion(false);
-    if (!tipo) { wrap.hidden = true; return; }
-    wrap.hidden = false;
-    pintarChips();
-  }
-  function pintarChips() {
-    const lista = frecuentes.filter(f => f.tipo === frecTipo);
-    $('frecFila').innerHTML =
-      `<button type="button" class="frec nuevo ${modoFrec === 'nuevo' ? 'on' : ''}" data-nuevo="1"><b>+ Nuevo frecuente</b></button>` +
-      lista.map(f => `<button type="button" class="frec ${frecSel === f.id ? 'on' : ''}" data-id="${f.id}"><b>${esc(f.nombre)}</b><small>${fmt(f.monto)}${f.nombre !== f.categoria ? ' · ' + esc(f.categoria) : ''}</small></button>`).join('');
-    pintarAcciones();
-    textosForm();
-  }
-  function pintarAcciones() {
-    const acc = $('frecAcc'), f = frecuentes.find(x => x.id === frecSel);
-    if (!f) { acc.hidden = true; return; }
-    acc.hidden = false;
-    if (modoFrec === 'editar') {
-      acc.innerHTML = `<span class="txt">Cambia los datos y toca «Guardar frecuente»</span><button type="button" data-a="cancelar-ed">Cancelar</button>`;
-    } else if (borrandoFrec) {
-      acc.innerHTML = `<span class="txt">¿Eliminar «${esc(f.nombre)}»?</span><button type="button" class="rojo" data-a="si-borrar">Sí, eliminar</button><button type="button" data-a="no-borrar" style="color:var(--muted)">No</button>`;
-    } else {
-      acc.innerHTML = `<span class="txt">⭐ ${esc(f.nombre)}</span><button type="button" data-a="editar">Editar</button><button type="button" class="rojo" data-a="borrar">Eliminar</button>`;
-    }
-  }
-  function llenarCon(f) {
-    const sel = $('inCategoria');
-    if (![...sel.options].some(o => o.value === f.categoria)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(f.categoria)}">${esc(f.categoria)}</option>`);
-    sel.value = f.categoria;
-    $('inNombre').value = f.nombre === f.categoria ? '' : f.nombre;
-    $('inMonto').value = String(f.monto);
-    $('inFecha').value = isoDia(Date.now());
-    if (f.tipo === 'gasto') llenarPagos(f.pago || 'Efectivo');
-    if (f.tipo === 'aporte') $('inCom').value = String(f.comision > 0 ? f.comision : 0);
-    $('errForm').textContent = ''; pintarPista(); pistaCom();
-  }
-  $('frecFila').addEventListener('click', e => {
-    const b = e.target.closest('.frec'); if (!b) return;
-    mostrarEleccion(false); borrandoFrec = false;
-    if (b.dataset.nuevo) {
-      if (modoFrec === 'nuevo') { modoFrec = null; limpiarCampos(); }          // tocar de nuevo → se cancela
-      else { modoFrec = 'nuevo'; frecSel = null; limpiarCampos(); }
-    } else {
-      const f = frecuentes.find(x => x.id === b.dataset.id); if (!f) return;
-      if (frecSel === f.id) { frecSel = null; modoFrec = null; limpiarCampos(); }   // tocar otra vez → se limpian los datos
-      else { frecSel = f.id; modoFrec = null; llenarCon(f); }
-    }
-    pintarChips();
-  });
-  $('frecAcc').addEventListener('click', e => {
-    const b = e.target.closest('button[data-a]'); if (!b) return;
-    const f = frecuentes.find(x => x.id === frecSel); if (!f) return;
-    const a = b.dataset.a;
-    if (a === 'editar') { modoFrec = 'editar'; llenarCon(f); }
-    else if (a === 'cancelar-ed') { modoFrec = null; llenarCon(f); }
-    else if (a === 'borrar') { borrandoFrec = true; }
-    else if (a === 'no-borrar') { borrandoFrec = false; }
-    else if (a === 'si-borrar') {
-      frecuentes = frecuentes.filter(x => x.id !== f.id); guardarFrec();
-      frecSel = null; borrandoFrec = false; limpiarCampos(); toast('Frecuente eliminado');
-    }
-    pintarChips();
-  });
-
-  // Llamado desde el envío del formulario. Devuelve true si ya se manejó (no registrar movimiento todavía).
-  let frecPendiente = null, frecRegistrando = false;
-  function manejarFrecuente(datos) {
-    if (frecRegistrando) { frecRegistrando = false; return false; }
-    if (modoFrec === 'editar') {
-      const f = frecuentes.find(x => x.id === frecSel);
-      if (f) { Object.assign(f, datos); guardarFrec(); }
-      modoFrec = null; pintarChips(); toast('Frecuente actualizado');
-      return true;
-    }
-    if (modoFrec === 'nuevo') {
-      frecPendiente = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo: frecTipo, ...datos };
-      $('frecEleccionTxt').textContent = `«${datos.nombre}» · ${fmt(datos.monto)} es un frecuente nuevo. ¿Qué quieres hacer?`;
-      $('frecRegistrar').className = 'btn full ' + (frecTipo === 'ingreso' ? 'verde' : frecTipo === 'aporte' ? 'oro' : 'rojo');
-      document.activeElement && document.activeElement.blur();
-      mostrarEleccion(true);
-      return true;
-    }
-    return false;
-  }
-  $('frecVolver').onclick = () => { frecPendiente = null; mostrarEleccion(false); };
-  $('frecSolo').onclick = () => {
-    if (!frecPendiente) return;
-    frecuentes.push(frecPendiente); guardarFrec();
-    frecSel = frecPendiente.id; modoFrec = null; frecPendiente = null;
-    mostrarEleccion(false); pintarChips(); toast('Guardado en frecuentes ⭐');
-  };
-  $('frecRegistrar').onclick = () => {
-    if (!frecPendiente) return;
-    frecuentes.push(frecPendiente); guardarFrec();
-    frecSel = frecPendiente.id; modoFrec = null; frecPendiente = null;
-    mostrarEleccion(false);
-    frecRegistrando = true;
-    $('hojaForm').requestSubmit ? $('hojaForm').requestSubmit() : $('guardarForm').click();
-  };
+  // Los «frecuentes» se quitaron: se borra lo que hubiera guardado
+  try { localStorage.removeItem('cuadre_frecuentes_v1'); } catch (e) {}
 
   /* =================== BORRAR TODOS LOS DATOS =================== */
   let pasoBT = 1;
   $('btnBorrarTodo').onclick = () => {
     pasoBT = 1;
     const n = movs.length, d = deudas.length, m = metas.length + logradas.length;
-    $('detBT').textContent = `Se borrarán ${n} movimiento${n === 1 ? '' : 's'}, ${d} deuda${d === 1 ? '' : 's'}, ${m} meta${m === 1 ? '' : 's'}, tus frecuentes y tus categorías personalizadas (vuelven las de siempre). Te recomendamos exportar un respaldo antes.`;
+    $('detBT').textContent = `Se borrarán ${n} movimiento${n === 1 ? '' : 's'}, ${d} deuda${d === 1 ? '' : 's'}, ${m} meta${m === 1 ? '' : 's'} y tus categorías personalizadas (vuelven las de siempre). Te recomendamos exportar un respaldo antes.`;
     $('avisoBT').hidden = true; $('confirmarBT').textContent = 'Continuar';
     cerrarHoja(); setTimeout(() => abrirHoja($('hojaBorrarTodo')), 280);
   };
@@ -3840,7 +3674,6 @@
     }
     const snap = foto();
     movs = []; guardar(movs); deudas = []; guardarDeudas(); metas = []; guardarMetas(); logradas = []; guardarLogradas();
-    frecuentes = []; guardarFrec();
     receptor = ''; try { localStorage.removeItem(KEY_APO); } catch (e) {}
     catsData = {
       ingreso: CATS_DEF.ingreso.map(n => ({ id: idCat(), nombre: n })),
