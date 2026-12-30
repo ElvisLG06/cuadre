@@ -3509,7 +3509,10 @@
   $('confirmarImport').onclick = () => {
     if (!pendientes) return;
     movs = movs.concat(pendientes); guardar(movs);
-    if (deudasPend.some(d => d && d.persona && !d.contacto)) { const a = leerJ(KEY_ASIG, {}); escribirJ(KEY_ASIG, { on: true, hechos: a.hechos || [] }); }
+    {   // toda persona que llega en este respaldo se vuelve a preguntar, aunque antes ya se hubiera respondido
+      const nuevos = new Set(deudasPend.filter(d => d && d.persona && !d.contacto).map(d => norm(d.persona)));
+      if (nuevos.size) { const a = leerJ(KEY_ASIG, {}); escribirJ(KEY_ASIG, { on: true, hechos: (a.hechos || []).filter(h => !nuevos.has(h)) }); }
+    }
     deudas = deudas.concat(deudasPend); guardarDeudas();
     metas = metas.concat(metasPend); guardarMetas(); metasPend = [];
     if (logradasPend.length) { logradas = logradas.concat(logradasPend); guardarLogradas(); logradasPend = []; }
@@ -3844,7 +3847,7 @@
       gasto: CATS_DEF.gasto.map(n => ({ id: idCat(), nombre: n, presupuesto: 0 })),
       pagos: PAGOS_DEF.map(n => ({ id: idCat(), nombre: n }))
     }; guardarCats();
-    try { [KEY_RESP, KEY_AV_RESP, KEY_AV_DEU].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { [KEY_RESP, KEY_AV_RESP, KEY_AV_DEU, 'cuadre_asignar_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     escribir(KEY_PRIMER, Date.now());
     cerrarHoja();
     ['movimientos', 'deudas', 'metas', 'stats', 'barras', 'aportes'].forEach(v => $(v).classList.remove('on'));
