@@ -67,7 +67,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => {
     const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const app = abiertas.find(c => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
+    const app = abiertas.find(c => { const p = new URL(c.url).pathname; return p.startsWith(new URL(self.registration.scope).pathname) && !OTRAS.some(o => p.includes(o)); });
     if (app) return app.focus();
     return self.clients.openWindow(self.registration.scope);
   })());
