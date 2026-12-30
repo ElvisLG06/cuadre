@@ -2545,7 +2545,12 @@
     const ahora = Date.now(), plan = sinCruce ? { pasos: [], resto: r2(monto) } : planCompensa(p, tipo, monto);
     const tag = o => (sid ? Object.assign(o, { sid }) : o);
     plan.pasos.forEach(({ d, usa, cierra }) => {
-      d.abonos = (d.abonos || []).concat(tag({ monto: usa, fecha: ahora, comp: true, nota: nombre }));
+      const ab = tag({ monto: usa, fecha: ahora, comp: true, nota: nombre });
+      if (d.tipo === 'medeben') {   // lo descontado de lo que te debían cuenta como si te lo pagaran
+        const mi = tag({ id: nuevoId(), tipo: 'ingreso', categoria: 'Deuda', nombre: `Descuento · ${d.nombre} · ${d.persona}`, monto: usa, fecha: ahora, deudaId: d.id });
+        movs.push(mi); ab.movId = mi.id;
+      }
+      d.abonos = (d.abonos || []).concat(ab);
       if (cierra) {
         if (d.tipo === 'debo') {   // como al pagar normalmente: lo que usaste del préstamo es gasto
           movs.push(tag({ id: nuevoId(), tipo: 'gasto', categoria: 'Deuda', nombre: `${d.nombre} · ${d.persona}`, monto: d.monto, fecha: ahora, deudaId: d.id }));
@@ -3469,7 +3474,7 @@
         .map(x => ({ id: String(x.id), tipo: x.tipo, nombre: x.nombre.slice(0, 40), persona: x.persona.slice(0, 30), monto: Math.round(+x.monto * 100) / 100, fecha: +x.fecha || Date.now(), movId: x.movId ? String(x.movId) : undefined,
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
           abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined })) : undefined,
-          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined,
+          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined,
           sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40) })) : undefined }));
       const dIds = new Set(deudas.map(x => x.id));
       deudasPend = dVal.filter(x => !dIds.has(x.id));
@@ -3485,7 +3490,10 @@
       logradasPend = (Array.isArray(d.logradas) ? d.logradas : []).filter(x => x && x.id && typeof x.nombre === 'string' && +x.monto > 0 && !lIds.has(String(x.id)))
         .map(x => ({ id: String(x.id), nombre: x.nombre.slice(0, 30), monto: r2(+x.monto), fecha: +x.fecha || Date.now(), fechaLograda: +x.fechaLograda || Date.now(), movId: x.movId ? String(x.movId) : undefined }));
       const validos = lista.filter(m => m && (m.tipo === 'ingreso' || m.tipo === 'gasto' || m.tipo === 'aporte') && typeof m.nombre === 'string' && +m.monto > 0 && m.id)
-        .map(m => ({ id: String(m.id), tipo: m.tipo, categoria: typeof m.categoria === 'string' ? m.categoria.slice(0, 30) : undefined, nombre: m.nombre.slice(0, 40), monto: Math.round(+m.monto * 100) / 100, fecha: +m.fecha || Date.now(), deudaId: m.deudaId ? String(m.deudaId) : undefined, metaId: m.metaId ? String(m.metaId) : undefined }));
+        .map(m => ({ id: String(m.id), tipo: m.tipo, categoria: typeof m.categoria === 'string' ? m.categoria.slice(0, 30) : undefined, nombre: m.nombre.slice(0, 40), monto: Math.round(+m.monto * 100) / 100, fecha: +m.fecha || Date.now(), deudaId: m.deudaId ? String(m.deudaId) : undefined, metaId: m.metaId ? String(m.metaId) : undefined,
+          pago: m.tipo === 'gasto' && typeof m.pago === 'string' && m.pago && m.pago !== 'Efectivo' ? m.pago.slice(0, 24) : undefined,
+          comision: m.tipo === 'aporte' && +m.comision > 0 ? r2(+m.comision) : m.tipo === 'aporte' ? 0 : undefined,
+          desc: m.tipo !== 'aporte' && typeof m.desc === 'string' && m.desc.trim() ? m.desc.slice(0, 300) : undefined }));
       if (!validos.length && !dVal.length && !metasPend.length && !(Array.isArray(d.metas) && d.metas.length)) throw 0;
       const ids = new Set(movs.map(m => m.id));
       pendientes = validos.filter(m => !ids.has(m.id));
