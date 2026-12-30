@@ -891,7 +891,11 @@
   #deudas:has(.por-responder:not([hidden])) .lista-deudas { margin-top: 2px; }
   .por-responder:not([hidden]) ~ .por-responder { margin-top: 8px; }
   .fila-asig { margin-bottom: 14px; }
-  .fila-asig > span b { font-weight: 700; }   /* mismo espacio arriba y abajo del aviso */
+  .fila-asig > span b { font-weight: 700; }
+  .asig-info { margin: -6px 0 14px; }
+  .asig-info .cmp { font-size: 13.5px; color: var(--muted); line-height: 1.45; margin: 0 4px 8px; }
+  .asig-info .cmp b { color: var(--text); }
+  .asig-info .aviso { margin: 0; }   /* mismo espacio arriba y abajo del aviso */
   .comp-card { background: var(--bg); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
   .comp-card b { display: block; font-size: 15px; line-height: 1.35; }
   .comp-card small { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
@@ -1267,7 +1271,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
-    <p class="version-app">Cuadre · versión <b>34</b></p>
+    <p class="version-app">Cuadre · versión <b>35</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
@@ -2648,7 +2652,8 @@
     const abonos = d.abonos || [];
     if (abonos.length && !cerrada) fichas += `<div class="ficha"><span>Pendiente</span><b class="${debo ? 'neg' : 'pos'}">${fmt(pendienteDe(d))}</b></div>`;
     if (cerrada) {
-      if (d.unida) { const u = deudas.find(x => x.id === d.unida); fichas += `<div class="ficha"><span>Se juntó con</span><b>${esc(u ? u.nombre : 'otra deuda')} · ${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`; }
+      if (d.reemplazada) fichas += `<div class="ficha"><span>Reemplazada por la compartida</span><b>${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`;
+      else if (d.unida) { const u = deudas.find(x => x.id === d.unida); fichas += `<div class="ficha"><span>Se juntó con</span><b>${esc(u ? u.nombre : 'otra deuda')} · ${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`; }
       else fichas += `<div class="ficha"><span>${d.compensada ? 'Saldada por descuento' : debo ? 'Pagada' : 'Me pagaron'}</span><b>${fmtFecha(d.fechaCierre || d.fecha)}</b></div>`;
       if (debo && d.gastado != null) {
         fichas += `<div class="ficha"><span>Gastado del préstamo</span><b class="neg">${fmt(d.gastado)}</b></div>`;
@@ -3451,7 +3456,7 @@
         .map(x => ({ id: String(x.id), tipo: x.tipo, nombre: x.nombre.slice(0, 40), persona: x.persona.slice(0, 30), monto: Math.round(+x.monto * 100) / 100, fecha: +x.fecha || Date.now(), movId: x.movId ? String(x.movId) : undefined,
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
           abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined })) : undefined,
-          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined,
+          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined, reemplazada: x.reemplazada ? true : undefined,
           sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40) })) : undefined }));
       const dIds = new Set(deudas.map(x => x.id));
       deudasPend = dVal.filter(x => !dIds.has(x.id));
@@ -4087,37 +4092,84 @@
     return contactos.find(c => norm(c.nombre) === n || norm(c.real || '') === n) ||
       contactos.find(c => norm(c.nombre).split(' ')[0] === n || norm(c.real || '').split(' ')[0] === n);
   }
+  // Lo que ya tienes compartido con ese contacto (p. ej. porque importó antes y te envió sus deudas)
+  const netoDe = lista => r2(lista.reduce((a, d) => a + (d.tipo === 'medeben' ? 1 : -1) * Math.max(0, pendienteDe(d)), 0));
+  const textoNeto = (n, quien) => n > 0.004 ? `${quien} te debe <b>${fmt(n)}</b>` : n < -0.004 ? `le debes <b>${fmt(-n)}</b> a ${quien}` : 'están <b>a mano</b>';
+  const compartidasCon = uid => deudas.filter(d => d.contacto === uid && d.compartida && d.compartida.estado === 'aceptada');
+  const solicitudesDe = uid => recibidas.filter(r => r.de === uid).length;
+  const SEL_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  function infoAsig(sel) {
+    const box = sel.closest('.fila-wrap').querySelector('.asig-info'), k = sel.dataset.k, c = contactos.find(x => x.uid === sel.value);
+    if (!c) { box.innerHTML = ''; return; }
+    const n = solicitudesDe(c.uid);
+    if (n) { box.innerHTML = `<div class="aviso">${esc(c.nombre)} te envió ${n === 1 ? '1 solicitud' : n + ' solicitudes'} sin responder. Respóndelas primero (en Deudas) y luego vuelve aquí: así sabrás si ya te envió estas mismas deudas.</div>`; return; }
+    const comp = compartidasCon(c.uid);
+    if (!comp.length) { box.innerHTML = ''; return; }
+    const mias = deudas.filter(d => d.persona && norm(d.persona) === k && !d.contacto && !d.vinculando && d.estado !== 'cerrada');
+    box.innerHTML = `<p class="cmp">En tu respaldo: ${textoNeto(netoDe(mias), esc(c.nombre))}.<br>Ya compartido con ${esc(c.nombre)}: ${textoNeto(netoDe(comp.filter(d => d.estado !== 'cerrada')), esc(c.nombre))}.</p>
+      <div class="select-wrap"><select data-mismas="${esc(k)}">
+        <option value="si">Son las mismas</option>
+        <option value="no">Son otras: enviarlas</option>
+      </select>${SEL_SVG}</div>`;
+  }
   function abrirAsignar() {
     const lista = candidatosAsig(); if (!lista.length || !contactos.length) return;
     $('listaAsignar').innerHTML = lista.map((p, i) => {
       const sug = sugerirContacto(p.nombre);
-      return `<label class="campo fila-asig"><span><b>${esc(p.nombre)}</b> · ${p.total} deuda${p.total === 1 ? '' : 's'}${p.activas ? ` (${p.activas} activa${p.activas === 1 ? '' : 's'})` : ''}</span>
+      return `<div class="fila-wrap"><label class="campo fila-asig"><span><b>${esc(p.nombre)}</b> · ${p.total} deuda${p.total === 1 ? '' : 's'}${p.activas ? ` (${p.activas} activa${p.activas === 1 ? '' : 's'})` : ''}</span>
         <div class="select-wrap"><select data-k="${esc(p.k)}">
           <option value="">— Elegir después —</option><option value="-">No está en mis contactos</option>
           ${contactos.map(c => `<option value="${esc(c.uid)}"${sug && sug.uid === c.uid ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('')}
-        </select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></label>`;
+        </select>${SEL_SVG}</div></label><div class="asig-info"></div></div>`;
     }).join('');
+    $('listaAsignar').querySelectorAll('select[data-k]').forEach(infoAsig);
     cerrarHoja(); setTimeout(() => abrirHoja($('hojaAsignar')), 280);
+  }
+  $('listaAsignar').addEventListener('change', e => { if (e.target.matches('select[data-k]')) infoAsig(e.target); });
+  // «Son las mismas»: tus copias se cierran como reemplazadas y tu ganancia queda como si la deuda se hubiera anotado una sola vez
+  // (se conserva tu gasto original y se quita el que se creó al aceptar lo que te envió; si los montos no coinciden, se ajusta la diferencia).
+  function reemplazarCopias(mias, c) {
+    const ahora = Date.now(), ids = new Set(mias.map(d => d.id));
+    const efectoMio = r2(movs.filter(m => ids.has(m.deudaId)).reduce((a, m) => a + (m.tipo === 'ingreso' ? m.monto : m.tipo === 'gasto' ? -m.monto : 0), 0));
+    const duplicados = movs.filter(m => m.tipo === 'gasto' && m.sid && aplicadas[m.sid] === 'aceptada' &&
+      deudas.some(d => d.id === m.deudaId && d.tipo === 'medeben' && d.contacto === c.uid));
+    const quitado = r2(duplicados.reduce((a, m) => a + m.monto, 0));
+    const fuera = new Set(duplicados.map(m => m.id));
+    movs = movs.filter(m => !fuera.has(m.id));
+    const ajuste = r2(-efectoMio - quitado);
+    if (Math.abs(ajuste) >= 0.01) movs.push({ id: nuevoId(), tipo: ajuste > 0 ? 'ingreso' : 'gasto', categoria: 'Deuda', nombre: `Ajuste · deudas con ${c.nombre}`, monto: Math.abs(ajuste), fecha: ahora, desc: 'Diferencia entre tu respaldo y lo que ya tenían compartido.' });
+    mias.forEach(d => {
+      const p = pendienteDe(d);
+      if (p > 0) d.abonos = (d.abonos || []).concat({ monto: p, fecha: ahora, comp: true, nota: 'Reemplazada por la deuda compartida' });
+      d.estado = 'cerrada'; d.fechaCierre = ahora; d.reemplazada = true; d.persona = c.nombre; d.contacto = c.uid;
+    });
+    guardar(movs);
   }
   $('porAsignar').onclick = abrirAsignar;
   $('despuesAsignar').onclick = cerrarHoja;
   $('guardarAsignar').onclick = () => {
     const a = leerJ(KEY_ASIG, {}), hechos = a.hechos || [];
-    let enviadas = 0, renombradas = 0;
+    let enviadas = 0, renombradas = 0, reemplazadas = 0, esperan = 0;
     $('listaAsignar').querySelectorAll('select[data-k]').forEach(sel => {
       const k = sel.dataset.k, v = sel.value; if (!v) return;
-      hechos.push(k);
-      if (v === '-') return;
+      if (v === '-') { hechos.push(k); return; }
       const c = contactos.find(x => x.uid === v); if (!c) return;
-      deudas.filter(d => d.persona && norm(d.persona) === k && !d.contacto && !d.vinculando).forEach(d => {
-        if (d.estado === 'cerrada') { d.persona = c.nombre; d.contacto = c.uid; renombradas++; }
-        else { enviarVinculo(d, c); enviadas++; }
-      });
+      if (solicitudesDe(c.uid)) { esperan++; return; }   // primero hay que responder lo que te envió
+      hechos.push(k);
+      const todas = deudas.filter(d => d.persona && norm(d.persona) === k && !d.contacto && !d.vinculando);
+      const mismas = sel.closest('.fila-wrap').querySelector('select[data-mismas]');
+      todas.filter(d => d.estado === 'cerrada').forEach(d => { d.persona = c.nombre; d.contacto = c.uid; renombradas++; });
+      const activas = todas.filter(d => d.estado !== 'cerrada');
+      if (mismas && mismas.value === 'si') { if (activas.length) { reemplazarCopias(activas, c); reemplazadas += activas.length; } }
+      else activas.forEach(d => { enviarVinculo(d, c); enviadas++; });
     });
     escribirJ(KEY_ASIG, { on: true, hechos }); guardarDeudas();
     if (!candidatosAsig().length) escribirJ(KEY_ASIG, { on: false, hechos });
     cerrarHoja(); pintarDeudas();
-    toast(enviadas ? `Se ${enviadas === 1 ? 'envió 1 deuda' : 'enviaron ' + enviadas + ' deudas'} para que las acepten` : renombradas ? 'Listo: deudas asignadas' : 'Listo');
+    pintarInicio();
+    toast(esperan ? 'Responde primero las solicitudes que te enviaron y vuelve a asignar.' :
+      enviadas ? `Se ${enviadas === 1 ? 'envió 1 deuda' : 'enviaron ' + enviadas + ' deudas'} para que las acepten` :
+      reemplazadas ? 'Listo: te quedaste con las deudas compartidas' : renombradas ? 'Listo: deudas asignadas' : 'Listo');
   };
   function cancelarVinculo(d) {
     const id = d.vinculando && d.vinculando.id; delete d.vinculando; guardarDeudas();
