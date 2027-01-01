@@ -1347,7 +1347,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
-    <p class="version-app">Cuadre · versión <b>38</b></p>
+    <p class="version-app">Cuadre · versión <b>39</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
@@ -4695,9 +4695,17 @@
         }, e => console.warn('gastos', e));
         else alCambiarGrupo(d.id);
       });
+      Object.keys(grupos).forEach(gid => {
+        if (vivos[gid]) return;
+        const g = grupos[gid];
+        if (!g.doc || g.doc.estado !== 'cerrado') { g.doc = Object.assign({}, g.doc || {}, { estado: 'borrado' }); sincronizarMovsGrupo(gid); }
+        if (gEsc[gid]) { try { gEsc[gid](); } catch (e) {} delete gEsc[gid]; }
+        delete grupos[gid];
+        if (gSel === gid && $('grupo').classList.contains('on')) $('cerrarGrupo').click();
+      });
       guardarGrupos(); pintarCardDeudas();
       if ($('deudas').classList.contains('on')) pintarDeudas();
-    }, e => console.warn('grupos', e)));
+    }, e => { console.warn('grupos', e); if (e && e.code === 'permission-denied') toast('Firebase no permite ver las cuentas en grupo: revisa que publicaste las reglas nuevas.'); }));
   }
   function alCambiarGrupo(gid) {
     const g = grupos[gid]; if (!g || !g.doc) return;
@@ -4901,14 +4909,19 @@
     else {
       Object.assign(datos, { creador: cuenta.uid, creadorNombre: cuenta.nombre, estado: 'abierto', creadoMs: Date.now(), creado: FB.serverTimestamp() });
       grupos[gid] = { doc: Object.assign({}, datos, { creado: Date.now() }), gastos: {}, cargado: true }; guardarGrupos();
-      FB.setDoc(gRef(gid), datos).catch(er => toast('No se pudo crear: ' + (er.code || er.message)));
+      FB.setDoc(gRef(gid), datos).catch(er => {
+        const g2 = grupos[gid]; if (g2) { g2.doc.estado = 'borrado'; sincronizarMovsGrupo(gid); delete grupos[gid]; guardarGrupos(); }
+        if (gSel === gid && $('grupo').classList.contains('on')) $('cerrarGrupo').click();
+        pintarDeudas(); pintarCardDeudas();
+        toast(er.code === 'permission-denied' ? 'No se pudo crear: Firebase no tiene las reglas nuevas. Publícalas y vuelve a intentar.' : 'No se pudo crear: ' + (er.code || er.message));
+      });
       uids.filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `Te agregó a la cuenta en grupo «${datos.nombre}».`));
     }
     const nuevosUids = g ? uids.filter(u => !(g.doc.uids || []).includes(u)) : [];
     nuevosUids.forEach(u => avisarPush(u, `Te agregó a la cuenta en grupo «${datos.nombre}».`));
     if (g) { g.doc = Object.assign({}, g.doc, datos); guardarGrupos(); }
     cerrarHoja();
-    setTimeout(() => { if (g) pintarGrupo(); else abrirGrupo(gid); }, 280);
+    setTimeout(() => { if (g) pintarGrupo(); else if (grupos[gid]) abrirGrupo(gid); }, 280);
   };
 
   // ----- agregar / editar un gasto -----
@@ -4987,7 +5000,11 @@
     if (paga === cuenta.uid) datos.pago = $('ggPago').value; else if (previo && previo.paga === paga && previo.pago) datos.pago = previo.pago;
     const eid = ggEdit || nuevoId();
     g.gastos[eid] = datos; alCambiarGrupo(gSel);   // se ve al instante; Firebase lo confirma después
-    cargarFB().then(() => FB.setDoc(gGastoRef(gSel, eid), datos)).catch(er => toast('Se enviará cuando tengas conexión.'));
+    const gidG = gSel;
+    cargarFB().then(() => FB.setDoc(gGastoRef(gidG, eid), datos)).catch(er => {
+      if (er && er.code === 'permission-denied') { delete g.gastos[eid]; alCambiarGrupo(gidG); toast('No se pudo guardar el gasto: Firebase no tiene las reglas nuevas.'); }
+      else toast('Se enviará cuando tengas conexión.');
+    });
     (g.doc.uids || []).filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `${ggEdit ? 'Cambió' : 'Agregó'} «${datos.concepto}» ${fmt(monto)} en «${g.doc.nombre}».`));
     cerrarHoja(); toast(ggEdit ? 'Gasto actualizado' : 'Gasto agregado');
   };
