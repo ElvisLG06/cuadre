@@ -266,6 +266,9 @@
   .g-agregar input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 0; background: var(--surface-2); padding: 0 14px; font-size: 16px; color: var(--text); font-family: inherit; }
   .g-agregar .btn { height: 48px; }
   .g-fila .pista-monto { display: none; }
+  .g-fila .quitar { border: 0; background: none; color: var(--muted); font-size: 20px; padding: 0 4px; margin-left: auto; }
+  .g-fila .nm small { color: var(--muted); }
+  #divMontos .g-fila input.g-monto { margin-left: auto; }
   #gTitulo { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
   .item.grupo .ico-g { font-size: 18px; margin-right: 4px; }
   #sueldos.on { transform: translateX(0); }
@@ -1274,17 +1277,15 @@
     <div id="bloqueDividir" hidden>
       <label class="g-fila" style="margin:2px 0 8px"><input type="checkbox" id="inDividir"><span class="nm">👥 Dividir este gasto</span></label>
       <div id="opDividir" hidden>
-        <label class="campo"><span>¿Con quién?</span><div class="select-wrap"><select id="inDivDestino"></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></label>
-        <div id="divNuevo">
-          <div id="divContactos"></div>
-          <div class="g-chips" id="divChips"></div>
-          <div class="g-agregar" style="margin-bottom:8px"><input id="divOtro" type="text" maxlength="30" placeholder="Persona sin la app (nombre)" autocomplete="off"><button type="button" class="btn sec" id="divAgregar" style="padding:0 16px">Agregar</button></div>
-          <label class="g-fila"><input type="checkbox" id="divCerrar" checked><span class="nm">Cerrar la cuenta al guardar<br><small style="color:var(--muted)">Desmárcalo si alguien más va a agregar gastos.</small></span></label>
-        </div>
+        <span class="t-campo">¿Con quién lo divides?</span>
+        <div id="divPersonas"></div>
+        <div class="g-agregar" style="margin-bottom:10px"><input id="divOtro" type="text" maxlength="30" placeholder="Agregar persona sin la app" autocomplete="off"><button type="button" class="btn sec" id="divAgregar" style="padding:0 16px">Agregar</button></div>
+        <label class="g-fila"><input type="checkbox" id="divIguales" checked><span class="nm">Partes iguales</span></label>
+        <div id="divMontos" hidden></div>
         <div class="g-cuadre" id="divInfo"></div>
       </div>
     </div>
-    <div class="nota-bloqueo" id="notaBloqueo" hidden>Este movimiento viene de una deuda: solo puedes cambiar el nombre y la fecha.</div>
+    <div class="nota-bloqueo" id="notaBloqueo" hidden>Este movimiento está ligado a una deuda o a un gasto dividido: solo puedes cambiar el nombre y la fecha.</div>
     <div class="error" id="errForm"></div>
     <div class="botones" id="botonesForm">
       <button type="button" class="btn sec" id="cancelarForm">Cancelar</button>
@@ -1347,7 +1348,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
-    <p class="version-app">Cuadre · versión <b>39</b></p>
+    <p class="version-app">Cuadre · versión <b>40</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
@@ -1610,7 +1611,7 @@
         <p>Para salidas donde varios pagan cosas distintas. En <b>Deudas → 👥 Cuenta en grupo</b> la creas, eliges quiénes participan (tus contactos o personas sin la app) y cada uno agrega <b>qué pagó y entre quiénes se divide</b>, en partes iguales o con montos distintos. Todos los que tienen la app lo ven en vivo.</p>
         <p>En <b>Cuentas</b> ves cuánto pagó y cuánto le toca a cada uno, y <b>quién le paga a quién</b>. Al <b>cerrar la cuenta</b>, lo que queda entre tú y cada persona pasa a Deudas.</p>
         <p>En tus movimientos, lo que pagaste aparece con su monto real (como en tu tarjeta) y «tu parte»; lo que pagó otro aparece solo con tu parte. En Estadísticas y Presupuestos cuenta <b>solo tu parte</b>. Cuando te devuelven, entra como <b>reembolso</b>: no es ingreso nuevo.</p>
-        <p>Atajo: al registrar un gasto, marca <b>Dividir este gasto</b> para dividirlo con alguien o agregarlo a una cuenta abierta.</p>
+        <p><b>Dividir un gasto suelto:</b> al registrar un gasto, marca <b>Dividir este gasto</b> y elige con quién (👤 = tiene la app). Partes iguales o montos distintos: escribes uno y lo que falta se reparte solo. A tus contactos les llega su parte para aceptarla; a quien no tiene la app se le anota directo en tus Deudas. Tú ves el gasto completo con «tu parte».</p>
       </div></details>
       <details><summary>📊 Estadísticas y presupuestos</summary><div class="cuerpo">
         <p>El gráfico muestra en qué categorías se va (o de dónde viene) tu dinero. Toca una categoría para ver sus movimientos.</p>
@@ -2322,10 +2323,10 @@
     $('campoCom').hidden = !apo; $('inCom').value = m && apo ? String(comDe(m)) : '';
     $('campoPago').hidden = tipo !== 'gasto';
     $('campoDesc').hidden = apo; $('inDesc').value = m && m.desc ? m.desc : '';
-    $('bloqueDividir').hidden = !(tipo === 'gasto' && !m && cuenta.uid); $('inDividir').checked = false; $('opDividir').hidden = true;
+    $('bloqueDividir').hidden = !(tipo === 'gasto' && !m); $('inDividir').checked = false; $('opDividir').hidden = true;
     if (tipo === 'gasto') llenarPagos(m ? (m.pago || 'Efectivo') : 'Efectivo');
     pistaCom();
-    const bloqueado = !!(m && (m.deudaId || m.metaId));
+    const bloqueado = !!(m && (m.deudaId || m.metaId || m.division));
     $('inCategoria').disabled = bloqueado; $('inMonto').disabled = bloqueado; $('notaBloqueo').hidden = !bloqueado;
     $('notaBloqueo').textContent = `Este movimiento viene de ${m && m.metaId ? 'una meta' : 'una deuda'}: solo puedes cambiar el nombre, la fecha y la descripción.`;
     $('errForm').textContent = '';
@@ -2398,12 +2399,12 @@
     else if (dia === isoDia(Date.now())) fecha = Date.now();
     else { const [y, mo, d] = dia.split('-').map(Number); fecha = new Date(y, mo - 1, d, 12, 0, 0).getTime(); }
     if (!original && tipoActual === 'gasto' && $('inDividir').checked) {   // va a una cuenta en grupo
-      if (!dividirDesdeForm({ concepto: nombre, categoria, monto: Math.round(monto * 100) / 100, pago: $('inPago').value, fecha })) return;
+      if (!dividirDesdeForm({ concepto: nombre, categoria, monto: Math.round(monto * 100) / 100, pago: $('inPago').value, fecha, desc: $('inDesc').value.trim() })) return;
       cerrarHoja(); pintarInicio(); if ($('movimientos').classList.contains('on')) pintarLista(); return;
     }
     if (original) {
       original.categoria = categoria; original.nombre = nombre; original.fecha = fecha;
-      if (!original.deudaId && !original.metaId) original.monto = Math.round(monto * 100) / 100;
+      if (!original.deudaId && !original.metaId && !original.division) original.monto = Math.round(monto * 100) / 100;
       Object.assign(original, extra);
       if (original.tipo !== 'aporte' && !desc) delete original.desc;
       toast(original.tipo === 'aporte' ? 'Transferencia actualizada' : 'Movimiento actualizado');
@@ -2451,6 +2452,7 @@
       ${m.tipo === 'gasto' && m.monto > 0 && m.parteMia != null && m.parteMia !== m.monto ? `<div class="ficha"><span>Tu parte</span><b>${fmt(m.parteMia)}</b></div><div class="ficha"><span>De los demás</span><b>${fmt(r2(m.monto - m.parteMia))}</b></div>` : ''}
       ${m.reembolso ? `<div class="ficha"><span>Reembolso</span><b>${m.tipo === 'ingreso' ? 'Te devolvieron lo que pagaste por otros: no es ingreso nuevo' : 'Pagaste lo que te tocaba: no es gasto nuevo'}</b></div>` : ''}
       ${m.grupo ? `<div class="ficha"><span>Cuenta en grupo</span><b>${esc(m.grupo.nombre || '')}</b></div>` : ''}
+      ${m.division ? `<div class="ficha"><span>Dividido con</span><b>${esc(deudas.filter(d => d.division && d.division.movId === m.id).map(d => d.persona).join(', ') || '—')}</b></div>` : ''}
       ${m.desc ? `<div class="ficha desc"><span>Descripción</span><b>${esc(m.desc)}</b></div>` : ''}
       ${esCredito(m) ? `<div class="ficha"><span>Ganancia</span><b>No la cambia: se descuenta de lo transferido</b></div>` : ''}
       <div class="ficha"><span>Fecha</span><b>${etiquetaDia(m.fecha)} · ${horaDe(m.fecha)}</b></div>`;
@@ -2639,9 +2641,9 @@
   });
   // Deudas activas con esa persona en el sentido contrario (las más antiguas primero)
   const mismaPersona = (d, p) => (p.uid && d.contacto === p.uid) || (!d.contacto && !p.uid && norm(d.persona) === norm(p.nombre));
-  const contrarias = (p, tipo) => deudas.filter(d => d.estado !== 'cerrada' && !d.grupo && d.tipo !== tipo && mismaPersona(d, p) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
+  const contrarias = (p, tipo) => deudas.filter(d => d.estado !== 'cerrada' && !d.sinMov && d.tipo !== tipo && mismaPersona(d, p) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
   // Deuda activa en el mismo sentido con esa persona, a la que se puede sumar (sin cambios esperando respuesta)
-  const paraSumar = (p, tipo, compartida) => deudas.find(d => d.estado !== 'cerrada' && !d.grupo && d.tipo === tipo && mismaPersona(d, p)
+  const paraSumar = (p, tipo, compartida) => deudas.find(d => d.estado !== 'cerrada' && !d.sinMov && d.tipo === tipo && mismaPersona(d, p)
     && !!d.compartida === !!compartida && !(d.compartida && (d.compartida.estado !== 'aceptada' || d.compartida.pend)));
   function planCompensa(p, tipo, monto) {
     let resto = r2(monto); const pasos = [];
@@ -2747,7 +2749,16 @@
     }
   }
   // Deshace todo lo que hizo una deuda compartida (si la otra persona la rechaza)
+  // Si se quita la deuda de un gasto que dividiste (la rechazó o la eliminaste), lo que faltaba cobrar vuelve a ser parte tuya
+  function devolverParte(d) {
+    if (!d.division || !d.division.movId || d.tipo !== 'medeben') return;
+    const i = movs.findIndex(x => x.id === d.division.movId); if (i < 0 || movs[i].parteMia == null) return;
+    const m = movs[i] = Object.assign({}, movs[i]);
+    m.parteMia = r2(Math.min(m.monto, m.parteMia + d.monto));   // sus abonos (reembolsos) se quitan junto con la deuda
+    if (m.parteMia === m.monto && !deudas.some(o => o !== d && o.division && o.division.movId === m.id)) { delete m.parteMia; delete m.division; }
+  }
   function revertirCompartida(sid) {
+    deudas.filter(d => d.compartida && d.compartida.id === sid && d.compartida.rol === 'yo').forEach(devolverParte);
     movs = movs.filter(m => m.sid !== sid);
     deudas = deudas.filter(d => !(d.compartida && d.compartida.id === sid));
     deudas.forEach(d => {
@@ -2863,12 +2874,12 @@
     $('detDeudaFichas').innerHTML = fichas;
     $('btnSaldar').hidden = cerrada;
     $('btnAbono').hidden = cerrada;
-    $('btnCorregir').hidden = cerrada || !!d.grupo;
+    $('btnCorregir').hidden = cerrada || !!d.sinMov;
     $('btnSaldar').textContent = debo ? '✓ Ya pagué' : '✓ Ya me pagaron';
     $('btnSaldar').className = 'btn full ' + (debo ? 'rojo' : 'verde');
     $('btnBorrarDeuda').textContent = cerrada ? 'Quitar del historial' : 'Eliminar';
     const puedeVincular = !cerrada && !d.contacto && !d.compartida && !d.vinculando && cuenta.uid && contactos.length;
-    $('btnVincular').hidden = !puedeVincular || !!d.grupo;
+    $('btnVincular').hidden = !puedeVincular || !!d.sinMov;
     if (puedeVincular) { const sug = contactos.find(c => norm(c.nombre) === norm(d.persona) || norm(c.real || '') === norm(d.persona)); $('btnVincular').textContent = sug ? `👤 Vincular con ${sug.nombre}` : '👤 Vincular a un contacto'; }
     if (d.vinculando && !cerrada) {
       $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(nombreContacto(d.vinculando.con, d.persona))} acepte vincular esta deuda.
@@ -3078,6 +3089,7 @@
       deudas = deudas.filter(x => x.id !== d.id);
       setTimeout(() => toastDeshacer('Deuda quitada del historial', snapD), 30);
     } else {
+      devolverParte(d);
       movs = movs.filter(m => m.deudaId !== d.id && m.id !== d.movId); guardar(movs);
       deudas = deudas.filter(x => x.id !== d.id);
       setTimeout(() => toastDeshacer('Deuda eliminada', snapD), 30);
@@ -3673,7 +3685,7 @@
     const f = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     const nombre = `Cuadre-respaldo-${f}.json`;
     const datos = JSON.stringify({ app: 'Cuadre', version: 3, exportado: Date.now(), movimientos: movs, deudas, metas, logradas, categorias: catsData, aporteNombre: receptor,
-      cuentaUid: cuenta.uid || undefined, aplicadas, enviadas, apodos }, null, 1);
+      cuentaUid: cuenta.uid || undefined, aplicadas, enviadas, apodos, personas: personasSinApp }, null, 1);
     const marcar = () => { try { localStorage.setItem(KEY_RESP, String(Date.now())); } catch (e) {} pintarUltimo(); };
     try {
       const file = new File([datos], nombre, { type: 'application/json' });
@@ -3693,7 +3705,7 @@
     } catch (e) { toast('No se pudo exportar'); }
   };
 
-  let vincPend = null, extrasPend = null;
+  let vincPend = null, extrasPend = null, personasPend = [];
   let apoNombrePend = '', pendientes = null, deudasPend = [], metasPend = [], catsPend = null, logradasPend = [];
   $('btnImportar').onclick = () => { $('inArchivo').value = ''; $('inArchivo').click(); };
   $('inArchivo').addEventListener('change', async () => {
@@ -3716,7 +3728,7 @@
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
           abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined, sid: vincPend ? S(a.sid) : undefined })) : undefined,
           correcciones: Array.isArray(x.correcciones) ? x.correcciones.filter(c => c && +c.a > 0).map(c => ({ de: r2(+c.de), a: r2(+c.a), fecha: +c.fecha || Date.now() })) : undefined,
-          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, sinMov: x.sinMov ? true : undefined, grupo: x.grupo && x.grupo.id ? { id: String(x.grupo.id).slice(0, 60), nombre: String(x.grupo.nombre || '').slice(0, 60) } : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined, reemplazada: x.reemplazada ? true : undefined,
+          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, sinMov: x.sinMov ? true : undefined, division: x.division && x.division.movId ? { movId: String(x.division.movId).slice(0, 40) } : undefined, grupo: x.grupo && x.grupo.id ? { id: String(x.grupo.id).slice(0, 60), nombre: String(x.grupo.nombre || '').slice(0, 60) } : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined, reemplazada: x.reemplazada ? true : undefined,
           sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40), sid: vincPend ? S(a.sid) : undefined })) : undefined,
           ...vinc(x) }));
       const dIds = new Set(deudas.map(x => x.id));
@@ -3737,9 +3749,10 @@
           sid: vincPend && m.sid ? String(m.sid).slice(0, 60) : undefined,
           parteMia: m.tipo === 'gasto' && m.parteMia != null && +m.parteMia >= 0 ? r2(+m.parteMia) : undefined,
           pagadoPor: typeof m.pagadoPor === 'string' ? m.pagadoPor.slice(0, 40) : undefined,
-          reembolso: m.reembolso ? true : undefined,
+          reembolso: m.reembolso ? true : undefined, division: m.division ? true : undefined,
           grupo: m.grupo && m.grupo.id ? { id: String(m.grupo.id).slice(0, 60), eid: m.grupo.eid ? String(m.grupo.eid).slice(0, 60) : undefined, nombre: String(m.grupo.nombre || '').slice(0, 60) } : undefined }));
       extrasPend = vincPend ? { aplicadas: d.aplicadas, enviadas: d.enviadas, apodos: d.apodos } : null;
+      personasPend = Array.isArray(d.personas) ? d.personas.filter(p => p && typeof p.nombre === 'string' && p.nombre.trim()).map(p => ({ id: String(p.id || nuevoId()).slice(0, 30), nombre: p.nombre.trim().slice(0, 30) })) : [];
       if (!validos.length && !dVal.length && !metasPend.length && !(Array.isArray(d.metas) && d.metas.length)) throw 0;
       const ids = new Set(movs.map(m => m.id));
       pendientes = validos.filter(m => !ids.has(m.id));
@@ -3761,6 +3774,7 @@
   $('confirmarImport').onclick = () => {
     if (!pendientes) return;
     const sinTransferencias = !movs.some(m => m.tipo === 'aporte' || esCredito(m));
+    if (personasPend.length) { personasPend.forEach(p => { if (!personasSinApp.some(x => norm(x.nombre) === norm(p.nombre))) personasSinApp.push(p); }); guardarPersonas(); personasPend = []; }
     if (vincPend) {
       try { localStorage.setItem('cuadre_vinc_de', vincPend); } catch (e) {}
       const obj = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
@@ -4302,7 +4316,7 @@
         infosComp.push({ ic: '✅', titulo: `${v.paraNombre} aceptó «${v.nombre}»`, texto: `${fmt(v.monto)} · ya está registrada en las dos apps.` });
       } else if (v.estado === 'rechazada') {
         revertirCompartida(sid);
-        infosComp.push({ ic: '✕', titulo: `${v.paraNombre} rechazó «${v.nombre}»`, texto: `${fmt(v.monto)} · se quitó de tus deudas para que no se registre.` });
+        infosComp.push({ ic: '✕', titulo: `${v.paraNombre} rechazó «${v.nombre}»`, texto: v.division ? `Su parte (${fmt(v.monto)}) se quitó de tus deudas y ahora cuenta como tuya en el gasto.` : `${fmt(v.monto)} · se quitó de tus deudas para que no se registre.` });
       }
       delete enviadas[sid]; escribirJ(KEY_ENV, enviadas);
       pintarDeudas(); pintarInicio(); intentarMostrarComp();
@@ -4366,6 +4380,7 @@
       }
       d.abonos = (d.abonos || []).concat(ab);
     } else if (acc === 'borrar') {
+      devolverParte(d);
       movs = movs.filter(m => m.deudaId !== d.id && m.id !== d.movId);
       deudas = deudas.filter(x => x.id !== d.id);
     }
@@ -4417,7 +4432,7 @@
     const a = leerJ(KEY_ASIG, {}); if (!a.on) return [];
     const hechos = a.hechos || [], g = {};
     deudas.forEach(d => {
-      if (!d.persona || d.contacto || d.vinculando || d.grupo || hechos.includes(norm(d.persona))) return;
+      if (!d.persona || d.contacto || d.vinculando || d.sinMov || hechos.includes(norm(d.persona))) return;
       const k = norm(d.persona); g[k] = g[k] || { k, nombre: d.persona, total: 0, activas: 0 };
       g[k].total++; if (d.estado !== 'cerrada') g[k].activas++;
     });
@@ -4432,7 +4447,7 @@
   // Lo que ya tienes compartido con ese contacto (p. ej. porque importó antes y te envió sus deudas)
   const netoDe = lista => r2(lista.reduce((a, d) => a + (d.tipo === 'medeben' ? 1 : -1) * Math.max(0, pendienteDe(d)), 0));
   const textoNeto = (n, quien) => n > 0.004 ? `${quien} te debe <b>${fmt(n)}</b>` : n < -0.004 ? `le debes <b>${fmt(-n)}</b> a ${quien}` : 'están <b>a mano</b>';
-  const compartidasCon = uid => deudas.filter(d => d.contacto === uid && !d.grupo && d.compartida && d.compartida.estado === 'aceptada');
+  const compartidasCon = uid => deudas.filter(d => d.contacto === uid && !d.sinMov && d.compartida && d.compartida.estado === 'aceptada');
   const solicitudesDe = uid => recibidas.filter(r => r.de === uid).length;
   const SEL_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   function infoAsig(sel) {
@@ -4562,6 +4577,7 @@
       }
       const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';   // al revés para quien la recibe
       const quien = nombreContacto(v.de, v.deNombre), extra = textoCompensa({ nombre: quien, uid: v.de }, tipo, v.monto);
+      if (v.division) { it.push({ k: 'deu', v, titulo: `${quien} dividió «${v.nombre}» contigo`, texto: `Tu parte: ${fmt(v.monto)} de ${fmt(v.total || v.monto)}. Se anotará como gasto tuyo y como deuda con ${quien}.` }); return; }
       it.push({ k: 'deu', v, titulo: v.tipo === 'medeben' ? `${quien} registró que le debes ${fmt(v.monto)}` : `${quien} registró que te debe ${fmt(v.monto)}`,
         texto: `«${v.nombre}»` + (extra ? ' · ' + extra : '') });
     });
@@ -4606,7 +4622,7 @@
       let unidaA = null, comp = [], resto = 0;
       if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
         const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben', p = { nombre: nombreContacto(v.de, v.deNombre), uid: v.de };
-        const compOk = d => d.estado !== 'cerrada' && !d.grupo && d.compartida && d.compartida.con === v.de && d.compartida.estado === 'aceptada' && !d.compartida.pend;
+        const compOk = d => d.estado !== 'cerrada' && !d.sinMov && d.compartida && d.compartida.con === v.de && d.compartida.estado === 'aceptada' && !d.compartida.pend;
         resto = r2(v.monto);
         deudas.filter(d => compOk(d) && d.tipo !== tipo && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha).forEach(o => {
           if (!(resto > 0)) return;
@@ -4647,7 +4663,14 @@
       pintarDeudas(); pintarInicio();
     } else if (x.k === 'deu') {
       const v = x.v; recibidas = recibidas.filter(r => r.id !== v.id);
-      if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
+      if (si && v.division && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
+        const quien = nombreContacto(v.de, v.deNombre), fecha = +v.fecha || Date.now();
+        const d = { id: nuevoId(), tipo: 'debo', estado: 'activa', nombre: v.nombre, persona: quien, contacto: v.de, monto: r2(v.monto), fecha, sinMov: true, division: {},
+          compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' } };
+        const mov = { id: nuevoId(), tipo: 'gasto', categoria: v.categoria || 'Otros', nombre: v.nombre, monto: 0, parteMia: r2(v.monto), pagadoPor: quien, fecha, deudaId: d.id, sid: v.id };
+        d.division.movId = mov.id; deudas.push(d); movs.push(mov); guardar(movs); guardarDeudas();
+        toast('Aceptado: tu parte quedó en tus gastos y en Deudas');
+      } else if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
         const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben';
         const res = registrarDeuda({ tipo, nombre: v.nombre, p: { nombre: nombreContacto(v.de, v.deNombre), uid: v.de }, monto: v.monto, sid: v.id, compartida: { id: v.id, con: v.de, estado: 'aceptada', rol: 'otro' } });
         toast(res.pasos ? `Aceptada · se descontó ${fmt(res.usado)}` : 'Deuda aceptada');
@@ -5083,58 +5106,105 @@
 
 
   // ----- «Dividir este gasto» desde el formulario de Gasto -----
-  let divOtros = [];
-  function pintarDivChips() { $('divChips').innerHTML = divOtros.map((o, i) => `<span class="g-chip">${esc(o.nombre)}<button type="button" data-i="${i}" aria-label="Quitar">×</button></span>`).join(''); infoDividir(); }
-  function prepararDividir() {
-    const ab = gAbiertos();
-    $('inDivDestino').innerHTML = `<option value="nuevo">Con otras personas</option>` + ab.map(([gid, g]) => `<option value="${esc(gid)}">Agregar a «${esc(g.doc.nombre)}»</option>`).join('');
-    $('divContactos').innerHTML = contactos.map(c => `<label class="g-fila"><input type="checkbox" value="${esc(c.uid)}"><span class="nm">👤 ${esc(c.nombre)}</span></label>`).join('');
-    divOtros = []; pintarDivChips(); $('divOtro').value = ''; $('divCerrar').checked = true;
-    alCambiarDestino();
+  // Tu movimiento queda con el monto completo y «tu parte». A cada contacto se le envía su parte para que la acepte;
+  // a quien no tiene la app se le anota directo en tus Deudas. Esas deudas se cobran como reembolso.
+  const KEY_PERSONAS = 'cuadre_personas_v1';
+  let personasSinApp = leerJ(KEY_PERSONAS, []), divFijos = {};
+  const guardarPersonas = () => escribirJ(KEY_PERSONAS, personasSinApp);
+  const divElegidos = () => [...$('divPersonas').querySelectorAll('.g-fila')].filter(f => f.querySelector('input').checked).map(f => ({ id: f.dataset.id, nombre: f.dataset.nombre }));
+  function pintarDivPersonas(marcar) {
+    const antes = new Set(divElegidos().map(x => x.id)); if (marcar) antes.add(marcar);
+    $('divPersonas').innerHTML = contactos.map(c => `<label class="g-fila" data-id="c:${esc(c.uid)}" data-nombre="${esc(c.nombre)}"><input type="checkbox"${antes.has('c:' + c.uid) ? ' checked' : ''}><span class="nm">👤 ${esc(c.nombre)}</span></label>`).join('')
+      + personasSinApp.map(p => `<label class="g-fila" data-id="p:${esc(p.id)}" data-nombre="${esc(p.nombre)}"><input type="checkbox"${antes.has('p:' + p.id) ? ' checked' : ''}><span class="nm">${esc(p.nombre)}</span><button type="button" class="quitar" data-p="${esc(p.id)}" aria-label="Quitar de la lista">×</button></label>`).join('')
+      || '<p class="det">Agrega a la persona con quien lo divides.</p>';
+    pintarDivMontos();
   }
-  function alCambiarDestino() { $('divNuevo').hidden = $('inDivDestino').value !== 'nuevo'; infoDividir(); }
+  function pintarDivMontos() {
+    const iguales = $('divIguales').checked, total = r2(leerMonto($('inMonto').value) || 0), gente = [{ id: 'yo', nombre: 'Tú' }].concat(divElegidos());
+    $('divMontos').hidden = iguales;
+    if (!iguales) {
+      Object.keys(divFijos).forEach(id => { if (!gente.some(g => g.id === id)) delete divFijos[id]; });
+      const previos = {}; $('divMontos').querySelectorAll('.g-monto').forEach(i => { previos[i.dataset.id] = i.value; });
+      $('divMontos').innerHTML = gente.map(g => `<div class="g-fila"><span class="nm">${g.id === 'yo' ? '<b>Tú</b>' : esc(g.nombre)}</span><input class="g-monto" data-id="${esc(g.id)}" type="text" inputmode="decimal" placeholder="0.00" value="${esc(previos[g.id] || '')}"></div>`).join('');
+      rellenarDiv();
+    }
+    infoDividir();
+  }
+  // Lo que escribes a mano queda fijo; lo que falta se reparte en partes iguales entre los demás
+  function rellenarDiv() {
+    const total = r2(leerMonto($('inMonto').value) || 0), ins = [...$('divMontos').querySelectorAll('.g-monto')];
+    const fijos = ins.filter(i => divFijos[i.dataset.id]), libres = ins.filter(i => !divFijos[i.dataset.id]);
+    const resto = r2(total - fijos.reduce((a, i) => a + (leerMonto(i.value) || 0), 0));
+    if (!libres.length) return;
+    const r = total > 0 && resto > 0 ? repartoIgual(resto, libres.map(i => i.dataset.id)) : {};
+    libres.forEach(i => { i.value = r[i.dataset.id] != null ? String(r[i.dataset.id]) : (total > 0 ? '0' : ''); });
+  }
+  function repartoDiv() {
+    const total = r2(leerMonto($('inMonto').value) || 0), gente = ['yo'].concat(divElegidos().map(x => x.id));
+    if ($('divIguales').checked) return total > 0 ? repartoIgual(total, gente) : {};
+    const r = {}; $('divMontos').querySelectorAll('.g-monto').forEach(i => { r[i.dataset.id] = r2(leerMonto(i.value) || 0); });
+    return r;
+  }
   function infoDividir() {
     if ($('opDividir').hidden) return;
-    const monto = r2(leerMonto($('inMonto').value) || 0), dest = $('inDivDestino').value;
-    const n = dest === 'nuevo' ? 1 + $('divContactos').querySelectorAll('input:checked').length + divOtros.length : ((grupos[dest] && grupos[dest].doc.miembros) || []).length;
-    $('divInfo').textContent = n < 2 ? 'Elige con quién lo divides.'
-      : `Partes iguales entre ${n} personas${monto > 0 ? `: tu parte ${fmt(repartoIgual(monto, Array.from({ length: n }, (_, k) => k))[0])} de ${fmt(monto)}` : ''}. En tus movimientos verás el gasto completo con «tu parte».`
-        + (dest === 'nuevo' ? '' : ' Puedes cambiar el reparto en la cuenta.');
+    const total = r2(leerMonto($('inMonto').value) || 0), n = divElegidos().length, c = $('divInfo');
+    c.className = 'g-cuadre';
+    if (!n) { c.textContent = 'Marca con quién lo divides.'; return; }
+    if ($('divIguales').checked) { c.textContent = `${n + 1} personas contándote${total > 0 ? ': ' + fmt(repartoDiv().yo) + ' c/u' : ''}. Verás el gasto completo con «tu parte».`; return; }
+    const suma = r2(Object.values(repartoDiv()).reduce((a, v) => a + v, 0)), dif = r2(total - suma);
+    c.className = 'g-cuadre ' + (total > 0 && Math.abs(dif) < 0.005 ? 'ok' : 'mal');
+    c.textContent = !(total > 0) ? 'Escribe primero el monto.' : Math.abs(dif) < 0.005 ? '✓ Cuadra con el total' : dif > 0 ? `Falta repartir ${fmt(dif)}` : `Te pasaste por ${fmt(-dif)}`;
   }
-  $('inDividir').addEventListener('change', () => { $('opDividir').hidden = !$('inDividir').checked; if ($('inDividir').checked) prepararDividir(); });
-  $('inDivDestino').addEventListener('change', alCambiarDestino);
-  $('divContactos').addEventListener('change', infoDividir);
-  $('inMonto').addEventListener('input', infoDividir);
-  const agregarDivOtro = () => { const n = $('divOtro').value.trim(); if (!n) return; divOtros.push({ id: 'n' + nuevoId(), nombre: n.slice(0, 30) }); $('divOtro').value = ''; pintarDivChips(); };
+  $('inDividir').addEventListener('change', () => { $('opDividir').hidden = !$('inDividir').checked; if ($('inDividir').checked) { divFijos = {}; $('divIguales').checked = true; $('divOtro').value = ''; pintarDivPersonas(); } });
+  $('divPersonas').addEventListener('change', pintarDivMontos);
+  $('divPersonas').addEventListener('click', e => {
+    const b = e.target.closest('.quitar'); if (!b) return; e.preventDefault();
+    personasSinApp = personasSinApp.filter(p => p.id !== b.dataset.p); guardarPersonas(); pintarDivPersonas();
+  });
+  $('divIguales').addEventListener('change', () => { divFijos = {}; $('divMontos').innerHTML = ''; pintarDivMontos(); });
+  $('divMontos').addEventListener('input', e => {
+    const i = e.target.closest('.g-monto'); if (!i) return;
+    if (i.value.trim() === '') delete divFijos[i.dataset.id]; else divFijos[i.dataset.id] = true;
+    rellenarDiv(); infoDividir();
+  });
+  $('inMonto').addEventListener('input', () => { if (!$('opDividir').hidden) { if (!$('divIguales').checked) rellenarDiv(); infoDividir(); } });
+  const agregarDivOtro = () => {
+    const n = $('divOtro').value.trim(); if (!n) return;
+    let p = personasSinApp.find(x => norm(x.nombre) === norm(n));
+    if (!p) { p = { id: nuevoId(), nombre: n.slice(0, 30) }; personasSinApp.push(p); guardarPersonas(); }
+    $('divOtro').value = ''; pintarDivPersonas('p:' + p.id);
+  };
   $('divAgregar').onclick = agregarDivOtro;
   $('divOtro').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarDivOtro(); } });
-  $('divChips').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; divOtros.splice(+b.dataset.i, 1); pintarDivChips(); });
-  function dividirDesdeForm({ concepto, categoria, monto, pago, fecha }) {
+  function dividirDesdeForm({ concepto, categoria, monto, pago, fecha, desc }) {
     const err = t => { $('errForm').textContent = t; return false; };
-    const dest = $('inDivDestino').value, eid = nuevoId();
-    const gasto = (g) => ({ concepto: concepto.slice(0, 40), monto, paga: cuenta.uid, reparto: repartoIgual(monto, (g.doc.miembros || []).map(m => m.id)), modo: 'igual',
-      categoria, fecha, por: cuenta.uid, porNombre: cuenta.nombre, pago });
-    if (dest !== 'nuevo') {
-      const g = grupos[dest]; if (!g) return err('No se encontró esa cuenta en grupo.');
-      const datos = gasto(g); g.gastos[eid] = datos; alCambiarGrupo(dest);
-      cargarFB().then(() => FB.setDoc(gGastoRef(dest, eid), datos)).catch(() => toast('Se enviará cuando tengas conexión.'));
-      (g.doc.uids || []).filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `Agregó «${datos.concepto}» ${fmt(monto)} en «${g.doc.nombre}».`));
-      toast(`Agregado a «${g.doc.nombre}»`); return true;
-    }
-    const elegidos = [...$('divContactos').querySelectorAll('input:checked')].map(i => contactos.find(c => c.uid === i.value)).filter(Boolean);
-    if (!elegidos.length && !divOtros.length) return err('Elige con quién lo divides.');
-    const miembros = [{ id: cuenta.uid, nombre: cuenta.nombre, uid: cuenta.uid }]
-      .concat(elegidos.map(c => ({ id: c.uid, nombre: c.real || c.nombre, uid: c.uid })), divOtros.map(o => ({ id: o.id, nombre: o.nombre, uid: null })));
-    const gid = nuevoId() + nuevoId(), uids = miembros.filter(m => m.uid).map(m => m.uid);
-    const doc = { nombre: concepto.slice(0, 40), miembros, uids, creador: cuenta.uid, creadorNombre: cuenta.nombre, estado: 'abierto', creadoMs: Date.now() };
-    const g = grupos[gid] = { doc, gastos: {}, cargado: true };
-    const datos = gasto(g); g.gastos[eid] = datos;
-    if ($('divCerrar').checked) { doc.estado = 'cerrado'; doc.cierre = { fecha: Date.now(), por: cuenta.uid, porNombre: cuenta.nombre, pagos: liquidar(saldosGrupo(g)) }; }
-    guardarGrupos(); alCambiarGrupo(gid);
-    cargarFB().then(async () => { await FB.setDoc(gRef(gid), Object.assign({}, doc, { creado: FB.serverTimestamp() })); await FB.setDoc(gGastoRef(gid, eid), datos); })
-      .catch(() => toast('Se enviará cuando tengas conexión.'));
-    uids.filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, doc.estado === 'cerrado' ? `Dividió «${doc.nombre}» ${fmt(monto)} contigo. Revisa tus deudas.` : `Te agregó a la cuenta en grupo «${doc.nombre}».`));
-    toast(doc.estado === 'cerrado' ? 'Gasto dividido · ya está en Deudas' : `Cuenta en grupo «${doc.nombre}» creada`);
+    const elegidos = divElegidos(), rep = repartoDiv();
+    if (!elegidos.length) return err('Marca con quién lo divides.');
+    const suma = r2(Object.values(rep).reduce((a, v) => a + v, 0));
+    if (Math.abs(suma - monto) >= 0.005) return err(suma < monto ? `Falta repartir ${fmt(r2(monto - suma))}.` : `Los montos suman ${fmt(suma)}: más que el total.`);
+    if (!elegidos.some(x => rep[x.id] > 0)) return err('A los demás no les tocó nada: guárdalo como gasto normal.');
+    const mov = { id: nuevoId(), tipo: 'gasto', categoria, nombre: concepto, monto, parteMia: r2(rep.yo || 0), fecha, division: true };
+    if (pago && pago !== 'Efectivo') mov.pago = pago;
+    if (desc) mov.desc = desc;
+    movs.push(mov);
+    let enviados = 0;
+    elegidos.filter(x => rep[x.id] > 0).forEach(x => {
+      const parte = r2(rep[x.id]), d = { id: nuevoId(), tipo: 'medeben', estado: 'activa', nombre: concepto, persona: x.nombre, monto: parte, fecha, sinMov: true, division: { movId: mov.id } };
+      if (x.id.startsWith('c:')) {
+        const uid = x.id.slice(2), sid = idCompartida(), c = contactos.find(k => k.uid === uid);
+        Object.assign(d, { contacto: uid, compartida: { id: sid, con: uid, estado: 'pendiente', rol: 'yo' } });
+        marcarEnviada(sid, { con: uid, conNombre: x.nombre, nombre: concepto, monto: parte, tipo: 'medeben', estado: 'pendiente' });
+        const datos = { de: cuenta.uid, deNombre: cuenta.nombre, para: uid, paraNombre: (c && c.real) || x.nombre, tipo: 'medeben', nombre: concepto, monto: parte,
+          division: true, total: monto, categoria, fecha, estado: 'pendiente', avisado: false };
+        const enviar = () => { FB.setDoc(FB.doc(fbDb, 'deudasComp', sid), Object.assign(datos, { creada: FB.serverTimestamp() })).catch(e => toast('No se pudo enviar: ' + (e.code || e.message)));
+          avisarPush(uid, `Dividió «${concepto}» (${fmt(monto)}) contigo: tu parte es ${fmt(parte)}. Toca para aceptar o rechazar.`); };
+        if (FB) enviar(); else cargarFB().then(enviar).catch(() => toast('Se enviará cuando tengas conexión.'));
+        enviados++;
+      }
+      deudas.push(d);
+    });
+    guardar(movs); guardarDeudas();
+    toast(enviados ? `Gasto dividido · se envió a ${enviados === 1 ? 'tu contacto' : enviados + ' contactos'} para que lo acepte${enviados === 1 ? '' : 'n'}` : 'Gasto dividido · está en Deudas');
     return true;
   }
 
