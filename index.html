@@ -221,6 +221,46 @@
 
   /* ---------- Sueldos ---------- */
   #sueldos { transform: translateX(100%); z-index: 2; }
+  #grupo { transform: translateX(100%); z-index: 3; }
+  #grupo.on { transform: translateX(0); }
+  /* Cuentas en grupo */
+  .btn-grupo { margin-top: 10px; height: 46px; font-size: 16px; }
+  .g-resumen { background: var(--surface); border-radius: 18px; padding: 14px 16px; margin: 2px 0 12px; }
+  .g-resumen small { display: block; color: var(--muted); font-size: 13px; }
+  .g-resumen b { font-size: 22px; font-weight: 700; display: block; margin-top: 2px; }
+  .g-resumen .g-cerrada { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .g-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 12px -22px 0; padding: 0 22px 24px; }
+  .g-gasto { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; width: 100%; border: 0; text-align: left; color: var(--text); font: inherit; }
+  .g-gasto .info { flex: 1; min-width: 0; }
+  .g-gasto .nombre { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-gasto .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .g-gasto .valor { font-weight: 700; font-size: 16px; text-align: right; white-space: nowrap; }
+  .g-gasto .valor small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .g-persona { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; background: var(--surface); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; }
+  .g-persona .nm { font-weight: 600; }
+  .g-persona .sd { font-weight: 700; text-align: right; }
+  .g-persona .dt { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .g-pago { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; font-size: 15px; }
+  .g-pago .fl { color: var(--muted); }
+  .g-pago b:last-child { margin-left: auto; }
+  .g-pago.mio { outline: 2px solid var(--green-soft); }
+  .g-fila { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; min-height: 48px; }
+  .g-fila input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--green); flex: none; }
+  .g-fila .nm { flex: 1; font-size: 15px; }
+  .g-fila .parte { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .g-fila input.g-monto { width: 96px; height: 38px; border-radius: 10px; border: 1px solid var(--line, #D5D7D0); background: var(--surface); padding: 0 10px; font-size: 16px; text-align: right; color: var(--text); }
+  .g-cuadre { font-size: 13.5px; margin: 2px 4px 10px; color: var(--muted); }
+  .g-cuadre.mal { color: var(--red); }
+  .g-cuadre.ok { color: var(--green); }
+  .g-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+  .g-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border-radius: 999px; padding: 6px 10px 6px 12px; font-size: 14px; }
+  .g-chip button { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 0 2px; }
+  .g-agregar { display: flex; gap: 8px; }
+  .g-agregar input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 0; background: var(--surface-2); padding: 0 14px; font-size: 16px; color: var(--text); font-family: inherit; }
+  .g-agregar .btn { height: 48px; }
+  .g-fila .pista-monto { display: none; }
+  #gTitulo { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  .item.grupo .ico-g { font-size: 18px; margin-right: 4px; }
   #sueldos.on { transform: translateX(0); }
   .btn-sueldos { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font-family: inherit; color: var(--text);
     background: linear-gradient(135deg, rgba(95,191,106,.16), var(--surface) 70%); border: 1px solid rgba(95,191,106,.22); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
@@ -541,6 +581,7 @@
   .hoja h3 { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
   .campo { display: block; margin-bottom: 12px; }
   .campo span { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px 4px; }
+  .t-campo { display: block; font-size: 13px; color: var(--muted); margin: 2px 0 8px 4px; }
   .campo input {
     width: 100%; height: 54px; border-radius: 14px; border: 1.5px solid transparent;
     background: var(--bg); color: var(--text); padding: 0 16px;
@@ -873,6 +914,9 @@
   .contacto-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 14px; }
   .contacto-fila span:last-child { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
   .contacto-fila .esp { color: #A8730F !important; }
+  .ch.pend { background: var(--surface-2); color: var(--muted); }
+  .valor.nulo { color: var(--muted); font-weight: 600; }
+  .valor.nulo small { display: block; font-size: 11px; font-weight: 500; text-align: right; }
   .cuenta .noti { width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 0; background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 600; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .cuenta .noti small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
   .cuenta .noti.on { background: transparent; border: 1.5px solid var(--surface-2); }
@@ -928,7 +972,7 @@
         <div class="cg-top"><span id="lblBalance">Ganancia total</span>
           <span class="ver">Ver barras <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
         <div class="monto-wrap"><div class="monto pos" id="montoBalance">$0</div></div>
-        <div class="cg-chips"><span class="ch ing" id="chIng"></span><span class="ch gas" id="chGas"></span><span class="ch apo" id="chApo" hidden></span></div>
+        <div class="cg-chips"><span class="ch ing" id="chIng"></span><span class="ch gas" id="chGas"></span><span class="ch apo" id="chApo" hidden></span><span class="ch pend" id="chPend" hidden></span></div>
       </button>
 
       <div class="bento">
@@ -1117,6 +1161,7 @@
       <button class="pill medeben" data-dt="medeben">Me deben</button>
       <button class="pill debo" data-dt="debo">Debo</button>
     </div>
+    <button class="btn sec full btn-grupo" id="nuevoGrupo">👥 Cuenta en grupo</button>
     <button class="por-responder" id="porResponder" hidden></button>
     <button class="por-responder" id="porAsignar" hidden></button>
     <div class="lista-deudas" id="listaDeudas"></div>
@@ -1161,6 +1206,22 @@
     </div>
   </section>
 
+  <!-- ========== CUENTA EN GRUPO ========== -->
+  <section class="view" id="grupo" aria-hidden="true">
+    <div class="top">
+      <button class="back" id="cerrarGrupo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="gTitulo">Cuenta en grupo</h2>
+      <button class="btn-resp" id="gMas" aria-label="Opciones">•••</button>
+    </div>
+    <div class="g-resumen" id="gResumen"></div>
+    <div class="segmento dos" id="segGrupo" data-t="gastos">
+      <span class="indicador"></span>
+      <button data-t="gastos" class="on">Gastos</button>
+      <button data-t="cuentas">Cuentas</button>
+    </div>
+    <div class="g-scroll" id="gCuerpo"></div>
+  </section>
+
   <!-- ========== HOJA: NUEVO MOVIMIENTO ========== -->
   <div class="velo" id="velo"></div>
   <form class="hoja" id="hojaForm" autocomplete="off">
@@ -1203,6 +1264,19 @@
       <span>Descripción <em class="opc">(opcional)</em></span>
       <textarea id="inDesc" rows="2" maxlength="300" placeholder="Detalles que quieras recordar"></textarea>
     </label>
+    <div id="bloqueDividir" hidden>
+      <label class="g-fila" style="margin:2px 0 8px"><input type="checkbox" id="inDividir"><span class="nm">👥 Dividir este gasto</span></label>
+      <div id="opDividir" hidden>
+        <label class="campo"><span>¿Con quién?</span><div class="select-wrap"><select id="inDivDestino"></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></label>
+        <div id="divNuevo">
+          <div id="divContactos"></div>
+          <div class="g-chips" id="divChips"></div>
+          <div class="g-agregar" style="margin-bottom:8px"><input id="divOtro" type="text" maxlength="30" placeholder="Persona sin la app (nombre)" autocomplete="off"><button type="button" class="btn sec" id="divAgregar" style="padding:0 16px">Agregar</button></div>
+          <label class="g-fila"><input type="checkbox" id="divCerrar" checked><span class="nm">Cerrar la cuenta al guardar<br><small style="color:var(--muted)">Desmárcalo si alguien más va a agregar gastos.</small></span></label>
+        </div>
+        <div class="g-cuadre" id="divInfo"></div>
+      </div>
+    </div>
     <div class="nota-bloqueo" id="notaBloqueo" hidden>Este movimiento viene de una deuda: solo puedes cambiar el nombre y la fecha.</div>
     <div class="error" id="errForm"></div>
     <div class="botones" id="botonesForm">
@@ -1217,7 +1291,8 @@
     <h3 id="detMovTitulo"></h3>
     <div class="fichas" id="detMovFichas"></div>
     <div class="acciones-deuda">
-      <div class="fila">
+      <button type="button" class="btn sec full" id="btnMovGrupo" hidden>👥 Ver la cuenta en grupo</button>
+      <div class="fila" id="filaMovEditar">
         <button type="button" class="btn sec borrar-deuda" id="btnMovBorrar">Eliminar</button>
         <button type="button" class="btn sec" id="btnMovEditar">Editar</button>
       </div>
@@ -1524,6 +1599,12 @@
         <p>Tu ganancia (sin restar las transferencias) llena tus metas <b>de arriba hacia abajo</b>: primero la #1, luego la #2… </p>
         <p><b>Mantén presionada</b> una meta y arrástrala para cambiar su prioridad. Cuando una se complete, toca <b>Ya lo compré</b>: se registra el gasto y pasa a <b>Logradas</b> 🏆.</p>
       </div></details>
+      <details><summary>👥 Cuentas en grupo</summary><div class="cuerpo">
+        <p>Para salidas donde varios pagan cosas distintas. En <b>Deudas → 👥 Cuenta en grupo</b> la creas, eliges quiénes participan (tus contactos o personas sin la app) y cada uno agrega <b>qué pagó y entre quiénes se divide</b>, en partes iguales o con montos distintos. Todos los que tienen la app lo ven en vivo.</p>
+        <p>En <b>Cuentas</b> ves cuánto pagó y cuánto le toca a cada uno, y <b>quién le paga a quién</b>. Al <b>cerrar la cuenta</b>, lo que queda entre tú y cada persona pasa a Deudas.</p>
+        <p>En tus movimientos, lo que pagaste aparece con su monto real (como en tu tarjeta) y «tu parte»; lo que pagó otro aparece solo con tu parte. En Estadísticas y Presupuestos cuenta <b>solo tu parte</b>. Cuando te devuelven, entra como <b>reembolso</b>: no es ingreso nuevo.</p>
+        <p>Atajo: al registrar un gasto, marca <b>Dividir este gasto</b> para dividirlo con alguien o agregarlo a una cuenta abierta.</p>
+      </div></details>
       <details><summary>📊 Estadísticas y presupuestos</summary><div class="cuerpo">
         <p>El gráfico muestra en qué categorías se va (o de dónde viene) tu dinero. Toca una categoría para ver sus movimientos.</p>
         <p><b>💼 Sueldos</b> muestra cada sueldo cobrado (Principal y Segundo Sueldo) en un gráfico, y cuánto subió o bajó respecto al anterior.</p>
@@ -1642,6 +1723,64 @@
       <button type="button" class="btn sec" id="despuesAsignar">Después</button>
       <button type="button" class="btn verde" id="guardarAsignar">Guardar</button>
     </div>
+  </div>
+
+  <!-- ========== HOJA: NUEVA / EDITAR CUENTA EN GRUPO ========== -->
+  <div class="hoja" id="hojaGNuevo">
+    <div class="agarre"></div>
+    <h3 id="gnTitulo">Nueva cuenta en grupo</h3>
+    <label class="campo"><span>Nombre</span><input id="gnNombre" type="text" maxlength="40" placeholder="Ej. Cena de Año Nuevo" autocomplete="off"></label>
+    <span class="t-campo">¿Quiénes participan?</span>
+    <div class="g-fila"><input type="checkbox" checked disabled><span class="nm"><b>Tú</b></span></div>
+    <div id="gnContactos"></div>
+    <div class="g-chips" id="gnChips"></div>
+    <div class="g-agregar"><input id="gnOtro" type="text" maxlength="30" placeholder="Persona sin la app (nombre)" autocomplete="off"><button type="button" class="btn sec" id="gnAgregar" style="padding:0 16px">Agregar</button></div>
+    <div class="error" id="gnErr" style="margin-top:8px"></div>
+    <div class="botones" style="margin-top:12px">
+      <button type="button" class="btn sec" id="gnCancelar">Cancelar</button>
+      <button type="button" class="btn verde" id="gnGuardar">Crear</button>
+    </div>
+  </div>
+
+  <!-- ========== HOJA: GASTO DE UNA CUENTA EN GRUPO ========== -->
+  <div class="hoja" id="hojaGGasto">
+    <div class="agarre"></div>
+    <h3 id="ggTitulo">Nuevo gasto</h3>
+    <label class="campo"><span>¿Qué fue?</span><input id="ggConcepto" type="text" maxlength="40" placeholder="Ej. Pizzas, Taxi, Entradas" autocomplete="off"></label>
+    <label class="campo monto"><span>Monto ($)</span><input id="ggMonto" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></label>
+    <label class="campo"><span>¿Quién pagó?</span><div class="select-wrap"><select id="ggPaga"></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></label>
+    <label class="campo" id="ggCampoPago"><span>¿Con qué pagaste?</span><div class="select-wrap"><select id="ggPago"></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></label>
+    <label class="campo"><span>Categoría</span><div class="select-wrap"><select id="ggCat"></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></label>
+    <label class="campo"><span>Fecha</span><input id="ggFecha" type="date"></label>
+    <span class="t-campo">¿Entre quiénes se divide?</span>
+    <div class="segmento dos" id="segReparto" data-t="igual" style="margin-bottom:10px">
+      <span class="indicador"></span>
+      <button type="button" data-t="igual" class="on">Partes iguales</button>
+      <button type="button" data-t="montos">Montos distintos</button>
+    </div>
+    <div id="ggFilas"></div>
+    <div class="g-cuadre" id="ggCuadre"></div>
+    <div class="error" id="ggErr"></div>
+    <div class="botones" style="margin-top:8px">
+      <button type="button" class="btn sec" id="ggCancelar">Cancelar</button>
+      <button type="button" class="btn verde" id="ggGuardar">Guardar</button>
+    </div>
+    <button type="button" class="btn sec full borrar-deuda" id="ggBorrar" style="margin-top:10px" hidden>Eliminar gasto</button>
+  </div>
+
+  <!-- ========== HOJA: OPCIONES / CERRAR CUENTA EN GRUPO ========== -->
+  <div class="hoja" id="hojaGMas">
+    <div class="agarre"></div>
+    <h3 id="gmTitulo">Opciones</h3>
+    <p class="det" id="gmTexto"></p>
+    <div id="gmLista"></div>
+    <div class="botones" id="gmBotones">
+      <button type="button" class="btn sec" id="gmCancelar">Cancelar</button>
+      <button type="button" class="btn verde" id="gmOk">Aceptar</button>
+    </div>
+    <button type="button" class="btn sec full" id="gmEditar" style="margin-top:10px">✏️ Editar nombre o participantes</button>
+    <button type="button" class="btn sec full" id="gmCompartir" style="margin-top:10px">📤 Compartir resumen</button>
+    <button type="button" class="btn sec full borrar-deuda" id="gmBorrar" style="margin-top:10px">Eliminar cuenta</button>
   </div>
 
   <!-- ========== HOJA: AVISOS COMPARTIDOS ========== -->
@@ -1769,15 +1908,19 @@
   const totalSale = m => m.tipo === 'aporte' ? red2(m.monto + comDe(m)) : m.monto;   // lo que sale de tu tarjeta
   // Efecto en la ganancia: un gasto con «Crédito de …» no la toca (ya salió al transferir)
   const efecto = m => m.tipo === 'ingreso' ? m.monto : esCredito(m) ? 0 : -totalSale(m);
+  // Gasto dividido: «monto» es lo que salió de tu bolsillo; «parteMia» es lo que te toca (lo que cuenta en Estadísticas)
+  const consumo = m => m.tipo !== 'gasto' ? 0 : (m.parteMia != null ? m.parteMia : m.monto);
   function sumas(filtro) {
-    let ing = 0, gas = 0, tr = 0, com = 0, cred = 0;
+    let ing = 0, gas = 0, tr = 0, com = 0, cred = 0, reemb = 0, cons = 0;
     movs.forEach(m => {
       if (filtro && !filtro(m)) return;
-      if (m.tipo === 'ingreso') ing += m.monto;
-      else if (m.tipo === 'gasto') { if (esCredito(m)) cred += m.monto; else gas += m.monto; }
+      if (m.tipo === 'ingreso') { ing += m.monto; if (m.reembolso) reemb += m.monto; }
+      else if (m.tipo === 'gasto') { if (esCredito(m)) cred += m.monto; else { gas += m.monto; cons += consumo(m); } }
       else if (m.tipo === 'aporte') { tr += m.monto; com += comDe(m); }
     });
-    const r = { ing: red2(ing), gas: red2(gas), tr: red2(tr), com: red2(com), cred: red2(cred) };
+    const r = { ing: red2(ing), gas: red2(gas), tr: red2(tr), com: red2(com), cred: red2(cred), reemb: red2(reemb), cons: red2(cons) };
+    r.ingR = red2(ing - reemb);                 // ingresos de verdad (sin reembolsos)
+    r.pend = red2(gas - cons - reemb);          // lo pagado por otros que aún no vuelve (+) o lo que te pagaron y aún debes (−)
     r.ap = red2(r.tr + r.com);   // todo lo que salió por transferencias (con comisión)
     return r;
   }
@@ -1785,14 +1928,16 @@
   /* ---------- Inicio: siempre muestra TODO ---------- */
   function pintarInicio() {
     pintarPeriodo();
-    const { ing, gas, ap } = sumas();
+    const { ing, gas, ap, ingR, cons, pend } = sumas();
     const dif = red2(ing - gas - ap);
     $('lblBalance').textContent = (dif < 0 ? 'Pérdida' : 'Ganancia') + ' total';
     const mb = $('montoBalance');
     mb.textContent = fmt(dif);
     mb.className = 'monto ' + (dif < 0 ? 'neg' : 'pos');
-    $('chIng').textContent = '↑ Ingresos ' + fmt(ing);
-    $('chGas').textContent = '↓ Gastos ' + fmt(gas);
+    $('chIng').textContent = '↑ Ingresos ' + fmt(ingR);
+    $('chGas').textContent = '↓ Gastos ' + fmt(cons);
+    $('chPend').hidden = Math.abs(pend) < 0.01;
+    $('chPend').textContent = pend > 0 ? `⇄ Por cobrar ${fmt(pend)}` : `⇄ Por pagar ${fmt(-pend)}`;
     $('chApo').hidden = !(ap > 0);
     $('chApo').textContent = `→ ${receptor || 'Aportes'} ${fmt(ap)}`;
     pintarCardMov(); pintarCardDeudas(); pintarCardStats(); pintarCardMetas(); pintarCardAportes();
@@ -1824,13 +1969,15 @@
     const l = [];
     if (meDeben > 0) l.push(`<span>Te deben <b class="pos">${fmt(meDeben)}</b></span>`);
     if (debo > 0) l.push(`<span>Debes <b class="neg">${fmt(debo)}</b></span>`);
+    const ng = typeof gAbiertos === 'function' ? gAbiertos().length : 0;
+    if (ng) l.push(`<span>👥 ${ng} cuenta${ng === 1 ? '' : 's'} en grupo</span>`);
     $('deuRes').innerHTML = l.length ? l.join('') : '<span>Sin deudas activas</span>';
     actualizarPunto();
   }
 
   function pintarCardStats() {
     const porCat = {}; let total = 0;
-    movs.forEach(m => { if (m.tipo !== 'gasto') return; const c = m.categoria || 'Sin categoría'; porCat[c] = (porCat[c] || 0) + m.monto; total += m.monto; });
+    movs.forEach(m => { const v = consumo(m); if (!(v > 0)) return; const c = m.categoria || 'Sin categoría'; porCat[c] = (porCat[c] || 0) + v; total += v; });
     const filas = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
     const R = 17, C = 2 * Math.PI * R;
     let arcos = '', acc = 0;
@@ -2009,7 +2156,9 @@
           <div class="nombre">${esc(tituloMov(m))}</div>
           <div class="meta"><span class="tag ${m.tipo}">${etiquetaTipo(m.tipo)}</span><span class="fecha">${subMov(m)}${horaDe(m.fecha)}</span></div>
         </div>
-        <div class="valor ${claseValor(m.tipo)}">${m.tipo === 'ingreso' ? '+' : '-'}${fmt(totalSale(m))}</div>
+        ${m.tipo === 'gasto' && m.monto === 0 && m.parteMia > 0
+          ? `<div class="valor nulo">${fmt(m.parteMia)}<small>tu parte</small></div>`
+          : `<div class="valor ${claseValor(m.tipo)}">${m.tipo === 'ingreso' ? '+' : '-'}${fmt(totalSale(m))}</div>`}
         <button class="borrar" aria-label="Eliminar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
         </button>
@@ -2022,8 +2171,11 @@
     const p = [];
     if (m.tipo === 'aporte') { if (notaApo(m)) p.push(esc(notaApo(m))); if (comDe(m)) p.push('comisión ' + fmt(comDe(m))); }
     else {
-      if (m.categoria && m.categoria !== m.nombre) p.push(esc(m.categoria));
-      if (m.tipo === 'gasto') p.push(esCredito(m) ? `<b class="oro">${esc(pagoDe(m))}</b>` : esc(pagoDe(m)));
+      if (m.reembolso) p.push('Reembolso');
+      else if (m.categoria && m.categoria !== m.nombre) p.push(esc(m.categoria));
+      if (m.tipo === 'gasto' && m.monto === 0 && m.pagadoPor) p.push(`Pagó ${esc(m.pagadoPor)}`);
+      else if (m.tipo === 'gasto') p.push(esCredito(m) ? `<b class="oro">${esc(pagoDe(m))}</b>` : esc(pagoDe(m)));
+      if (m.tipo === 'gasto' && m.monto > 0 && m.parteMia != null && m.parteMia !== m.monto) p.push(`tu parte ${fmt(m.parteMia)}`);
     }
     return p.length ? p.join(' · ') + ' · ' : '';
   }
@@ -2163,6 +2315,7 @@
     $('campoCom').hidden = !apo; $('inCom').value = m && apo ? String(comDe(m)) : '';
     $('campoPago').hidden = tipo !== 'gasto';
     $('campoDesc').hidden = apo; $('inDesc').value = m && m.desc ? m.desc : '';
+    $('bloqueDividir').hidden = !(tipo === 'gasto' && !m && cuenta.uid); $('inDividir').checked = false; $('opDividir').hidden = true;
     if (tipo === 'gasto') llenarPagos(m ? (m.pago || 'Efectivo') : 'Efectivo');
     pistaCom();
     const bloqueado = !!(m && (m.deudaId || m.metaId));
@@ -2237,6 +2390,10 @@
     if (original && isoDia(original.fecha) === dia) fecha = original.fecha;
     else if (dia === isoDia(Date.now())) fecha = Date.now();
     else { const [y, mo, d] = dia.split('-').map(Number); fecha = new Date(y, mo - 1, d, 12, 0, 0).getTime(); }
+    if (!original && tipoActual === 'gasto' && $('inDividir').checked) {   // va a una cuenta en grupo
+      if (!dividirDesdeForm({ concepto: nombre, categoria, monto: Math.round(monto * 100) / 100, pago: $('inPago').value, fecha })) return;
+      cerrarHoja(); pintarInicio(); if ($('movimientos').classList.contains('on')) pintarLista(); return;
+    }
     if (original) {
       original.categoria = categoria; original.nombre = nombre; original.fecha = fecha;
       if (!original.deudaId && !original.metaId) original.monto = Math.round(monto * 100) / 100;
@@ -2268,7 +2425,7 @@
   $('lista').addEventListener('click', e => {
     const it = e.target.closest('.item'); if (!it) return;
     const m = movs.find(x => x.id === it.dataset.id); if (!m) return;
-    if (e.target.closest('.borrar')) { abrirBorrar(m); return; }
+    if (e.target.closest('.borrar')) { if (m.grupo) { toast('Este gasto es de una cuenta en grupo: cámbialo o bórralo desde ahí.'); return; } abrirBorrar(m); return; }
     abrirDetalleMov(m);
   });
   function abrirDetalleMov(m) {
@@ -2280,14 +2437,22 @@
       ${apo ? `<div class="ficha"><span>Para</span><b>${esc(aQuien())}</b></div>` + (notaApo(m) ? `<div class="ficha"><span>Nota</span><b>${esc(notaApo(m))}</b></div>` : '')
               + `<div class="ficha"><span>Le llega</span><b class="oro">${fmt(m.monto)}</b></div><div class="ficha"><span>Comisión</span><b>${fmt(comDe(m))}</b></div>`
             : `<div class="ficha"><span>Categoría</span><b>${m.categoria ? esc(m.categoria) : '—'}</b></div>`}
-      ${m.tipo === 'gasto' ? `<div class="ficha"><span>Tipo de pago</span><b class="${esCredito(m) ? 'oro' : ''}">${esc(pagoDe(m))}</b></div>` : ''}
-      <div class="ficha"><span>${apo ? 'Total que salió' : 'Monto'}</span><b class="${cls}">${m.tipo === 'ingreso' ? '+' : '-'}${fmt(totalSale(m))}</b></div>
+      ${m.tipo === 'gasto' && !(m.monto === 0 && m.pagadoPor) ? `<div class="ficha"><span>Tipo de pago</span><b class="${esCredito(m) ? 'oro' : ''}">${esc(pagoDe(m))}</b></div>` : ''}
+      ${m.tipo === 'gasto' && m.monto === 0 && m.pagadoPor
+        ? `<div class="ficha"><span>Lo pagó</span><b>${esc(m.pagadoPor)}</b></div><div class="ficha"><span>Tu parte</span><b class="neg">${fmt(m.parteMia)}</b></div>`
+        : `<div class="ficha"><span>${apo ? 'Total que salió' : m.parteMia != null && m.parteMia !== m.monto ? 'Pagaste' : 'Monto'}</span><b class="${cls}">${m.tipo === 'ingreso' ? '+' : '-'}${fmt(totalSale(m))}</b></div>`}
+      ${m.tipo === 'gasto' && m.monto > 0 && m.parteMia != null && m.parteMia !== m.monto ? `<div class="ficha"><span>Tu parte</span><b>${fmt(m.parteMia)}</b></div><div class="ficha"><span>De los demás</span><b>${fmt(r2(m.monto - m.parteMia))}</b></div>` : ''}
+      ${m.reembolso ? `<div class="ficha"><span>Reembolso</span><b>${m.tipo === 'ingreso' ? 'Te devolvieron lo que pagaste por otros: no es ingreso nuevo' : 'Pagaste lo que te tocaba: no es gasto nuevo'}</b></div>` : ''}
+      ${m.grupo ? `<div class="ficha"><span>Cuenta en grupo</span><b>${esc(m.grupo.nombre || '')}</b></div>` : ''}
       ${m.desc ? `<div class="ficha desc"><span>Descripción</span><b>${esc(m.desc)}</b></div>` : ''}
       ${esCredito(m) ? `<div class="ficha"><span>Ganancia</span><b>No la cambia: se descuenta de lo transferido</b></div>` : ''}
       <div class="ficha"><span>Fecha</span><b>${etiquetaDia(m.fecha)} · ${horaDe(m.fecha)}</b></div>`;
+    $('filaMovEditar').hidden = !!m.grupo;
+    $('btnMovGrupo').hidden = !m.grupo;
     abrirHoja($('hojaMov'));
   }
   $('btnMovCerrar').onclick = cerrarHoja;
+  $('btnMovGrupo').onclick = () => { const m = movSel; cerrarHoja(); if (m && m.grupo) setTimeout(() => abrirGrupo(m.grupo.id), 280); };
   $('btnMovEditar').onclick = () => { const m = movSel; cerrarHoja(); setTimeout(() => abrirForm(m.tipo, m), 280); };
   $('btnMovBorrar').onclick = () => { const m = movSel; cerrarHoja(); setTimeout(() => abrirBorrar(m), 280); };
   function abrirBorrar(m) {
@@ -2403,7 +2568,8 @@
           </div>`;
         }).join('') : `<div class="vacio-sec">${vacio}</div>`);
     };
-    cont.innerHTML = sec('medeben', 'Me deben') + sec('debo', 'Debo');
+    $('nuevoGrupo').hidden = !activas;
+    cont.innerHTML = htmlGrupos(activas) + sec('medeben', 'Me deben') + sec('debo', 'Debo');
   }
 
   /* ----- Nueva deuda ----- */
@@ -2466,9 +2632,9 @@
   });
   // Deudas activas con esa persona en el sentido contrario (las más antiguas primero)
   const mismaPersona = (d, p) => (p.uid && d.contacto === p.uid) || (!d.contacto && !p.uid && norm(d.persona) === norm(p.nombre));
-  const contrarias = (p, tipo) => deudas.filter(d => d.estado !== 'cerrada' && d.tipo !== tipo && mismaPersona(d, p) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
+  const contrarias = (p, tipo) => deudas.filter(d => d.estado !== 'cerrada' && !d.grupo && d.tipo !== tipo && mismaPersona(d, p) && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha);
   // Deuda activa en el mismo sentido con esa persona, a la que se puede sumar (sin cambios esperando respuesta)
-  const paraSumar = (p, tipo, compartida) => deudas.find(d => d.estado !== 'cerrada' && d.tipo === tipo && mismaPersona(d, p)
+  const paraSumar = (p, tipo, compartida) => deudas.find(d => d.estado !== 'cerrada' && !d.grupo && d.tipo === tipo && mismaPersona(d, p)
     && !!d.compartida === !!compartida && !(d.compartida && (d.compartida.estado !== 'aceptada' || d.compartida.pend)));
   function planCompensa(p, tipo, monto) {
     let resto = r2(monto); const pasos = [];
@@ -2690,12 +2856,12 @@
     $('detDeudaFichas').innerHTML = fichas;
     $('btnSaldar').hidden = cerrada;
     $('btnAbono').hidden = cerrada;
-    $('btnCorregir').hidden = cerrada;
+    $('btnCorregir').hidden = cerrada || !!d.grupo;
     $('btnSaldar').textContent = debo ? '✓ Ya pagué' : '✓ Ya me pagaron';
     $('btnSaldar').className = 'btn full ' + (debo ? 'rojo' : 'verde');
     $('btnBorrarDeuda').textContent = cerrada ? 'Quitar del historial' : 'Eliminar';
     const puedeVincular = !cerrada && !d.contacto && !d.compartida && !d.vinculando && cuenta.uid && contactos.length;
-    $('btnVincular').hidden = !puedeVincular;
+    $('btnVincular').hidden = !puedeVincular || !!d.grupo;
     if (puedeVincular) { const sug = contactos.find(c => norm(c.nombre) === norm(d.persona) || norm(c.real || '') === norm(d.persona)); $('btnVincular').textContent = sug ? `👤 Vincular con ${sug.nombre}` : '👤 Vincular a un contacto'; }
     if (d.vinculando && !cerrada) {
       $('detDeudaFichas').insertAdjacentHTML('beforeend', `<div class="aviso ok" style="margin:4px 0 0">⏳ Esperando que ${esc(nombreContacto(d.vinculando.con, d.persona))} acepte vincular esta deuda.
@@ -2751,7 +2917,13 @@
 
   $('btnSaldar').onclick = () => {
     const d = deudaSel; if (!d) return;
-    if (d.tipo === 'debo') {
+    $('dGastado').closest('label').hidden = !!d.sinMov;
+    if (d.tipo === 'debo' && d.sinMov) {
+      $('dGastado').value = '0';
+      $('pistaGasto').textContent = `Le pagas a ${d.persona} tu parte de «${d.grupo ? d.grupo.nombre : d.nombre}». Tu consumo ya se registró en la cuenta en grupo, así que esto es un reembolso y no un gasto nuevo.`;
+      $('errGasto').textContent = ''; opcionesPago($('dGastPago'), 'Efectivo');
+      detallePaso('g');
+    } else if (d.tipo === 'debo') {
       // Primero: ¿cuánto de este préstamo gastaste? (por defecto, todo)
       $('dGastado').value = String(d.monto);
       $('pistaGasto').textContent = `Por defecto es el total (${fmt(d.monto)}). Si te dieron efectivo y devolviste una parte sin usarla, pon solo lo que gastaste.`;
@@ -2780,7 +2952,7 @@
     const d = deudaSel; if (!d) return;
     const medeben = d.tipo === 'medeben';
     $('lblAbono').textContent = medeben ? `¿Cuánto te abonó ${d.persona}?` : `¿Cuánto le abonaste a ${d.persona}?`;
-    $('pistaAbono').textContent = `Pendiente: ${fmt(pendienteDe(d))}.` + (medeben ? ' El abono se registrará como ingreso.' : ' El gasto se registra al cerrar la deuda.');
+    $('pistaAbono').textContent = `Pendiente: ${fmt(pendienteDe(d))}.` + (d.sinMov ? ' Se registra como reembolso: no es ingreso ni gasto nuevo.' : medeben ? ' El abono se registrará como ingreso.' : ' El gasto se registra al cerrar la deuda.');
     $('dAbono').value = ''; $('errAbono').textContent = '';
     detallePaso('a');
   };
@@ -2864,6 +3036,14 @@
       toast(`Monto corregido a ${fmt(d.monto)}`); return;
     }
     const snapD = foto(), compD = metasCompletas();
+    if (d.sinMov && (accion === 'saldar' || accion === 'abono')) {
+      const m = accion === 'saldar' ? pendienteDe(d) : abonoMonto;
+      if (m > 0) { const mv = movReembolso(d, m, pagoGasto); if (accion === 'abono') d.abonos = (d.abonos || []).concat({ monto: r2(m), fecha: Date.now(), movId: mv.id }); }
+      if (accion === 'saldar' || pendienteDe(d) <= 0.004) { d.estado = 'cerrada'; d.fechaCierre = Date.now(); }
+      guardar(movs); guardarDeudas();
+      toast(accion === 'saldar' ? (d.tipo === 'medeben' ? 'Te devolvieron · reembolso' : 'Pagado · reembolso') : `Abono de ${fmt(abonoMonto)} registrado`);
+      deudaSel = null; accion = null; gastado = null; cerrarHoja(); pintarDeudas(); pintarInicio(); return;
+    }
     if (accion === 'saldar') {
       const debo = d.tipo === 'debo';
       if (debo) {
@@ -2920,10 +3100,11 @@
     pintarPeriodo();
     pintarSeg($('segStats'), tipoStats);
     const ing = tipoStats === 'ingreso';
-    const lista = movs.filter(m => m.tipo === tipoStats && enPeriodo(m));
-    const total = r2(lista.reduce((a, m) => a + m.monto, 0));
+    const valorStat = m => ing ? m.monto : consumo(m);   // en gastos cuenta solo tu parte; los reembolsos no son ingresos
+    const lista = movs.filter(m => m.tipo === tipoStats && enPeriodo(m) && !m.reembolso && valorStat(m) > 0);
+    const total = r2(lista.reduce((a, m) => a + valorStat(m), 0));
     const porCat = {};
-    lista.forEach(m => { const c = m.categoria || 'Sin categoría'; porCat[c] = (porCat[c] || 0) + m.monto; });
+    lista.forEach(m => { const c = m.categoria || 'Sin categoría'; porCat[c] = (porCat[c] || 0) + valorStat(m); });
     const filas = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
     const cuando = periodo === 'todo' ? '' : ' · ' + nombreMes(periodo);
     $('tituloDona').textContent = (ing ? 'Ingresos' : 'Gastos') + ' por categoría' + cuando;
@@ -2974,7 +3155,7 @@
       return;
     }
     $('cuerpoPpto').innerHTML = conPpto.map(c => {
-      const gastado = r2(movs.filter(m => m.tipo === 'gasto' && m.categoria === c.nombre && ymDe(m.fecha) === mes).reduce((a, m) => a + m.monto, 0));
+      const gastado = r2(movs.filter(m => m.tipo === 'gasto' && m.categoria === c.nombre && ymDe(m.fecha) === mes).reduce((a, m) => a + consumo(m), 0));
       const p = gastado / c.presupuesto;
       const cls = p > 1 ? 'over' : p >= .8 ? 'warn' : 'ok';
       const msg = p > 1 ? `Te pasaste por ${fmt(r2(gastado - c.presupuesto))}`
@@ -3528,7 +3709,7 @@
           estado: x.estado === 'cerrada' ? 'cerrada' : 'activa', fechaCierre: +x.fechaCierre || undefined, gastado: x.gastado != null ? r2(+x.gastado) : undefined,
           abonos: Array.isArray(x.abonos) ? x.abonos.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), movId: a.movId ? String(a.movId) : undefined, comp: a.comp ? true : undefined, nota: typeof a.nota === 'string' ? a.nota.slice(0, 60) : undefined, sid: vincPend ? S(a.sid) : undefined })) : undefined,
           correcciones: Array.isArray(x.correcciones) ? x.correcciones.filter(c => c && +c.a > 0).map(c => ({ de: r2(+c.de), a: r2(+c.a), fecha: +c.fecha || Date.now() })) : undefined,
-          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined, reemplazada: x.reemplazada ? true : undefined,
+          nota: typeof x.nota === 'string' ? x.nota.slice(0, 200) : undefined, sinMov: x.sinMov ? true : undefined, grupo: x.grupo && x.grupo.id ? { id: String(x.grupo.id).slice(0, 60), nombre: String(x.grupo.nombre || '').slice(0, 60) } : undefined, compensada: x.compensada ? true : undefined, unida: x.unida ? String(x.unida) : undefined, reemplazada: x.reemplazada ? true : undefined,
           sumas: Array.isArray(x.sumas) ? x.sumas.filter(a => a && +a.monto > 0).map(a => ({ monto: r2(+a.monto), fecha: +a.fecha || Date.now(), nombre: String(a.nombre || '').slice(0, 40), sid: vincPend ? S(a.sid) : undefined })) : undefined,
           ...vinc(x) }));
       const dIds = new Set(deudas.map(x => x.id));
@@ -3541,12 +3722,16 @@
       const lIds = new Set(logradas.map(x => x.id));
       logradasPend = (Array.isArray(d.logradas) ? d.logradas : []).filter(x => x && x.id && typeof x.nombre === 'string' && +x.monto > 0 && !lIds.has(String(x.id)))
         .map(x => ({ id: String(x.id), nombre: x.nombre.slice(0, 30), monto: r2(+x.monto), fecha: +x.fecha || Date.now(), fechaLograda: +x.fechaLograda || Date.now(), movId: x.movId ? String(x.movId) : undefined }));
-      const validos = lista.filter(m => m && (m.tipo === 'ingreso' || m.tipo === 'gasto' || m.tipo === 'aporte') && typeof m.nombre === 'string' && +m.monto > 0 && m.id)
+      const validos = lista.filter(m => m && (m.tipo === 'ingreso' || m.tipo === 'gasto' || m.tipo === 'aporte') && typeof m.nombre === 'string' && (+m.monto > 0 || (m.tipo === 'gasto' && +m.monto === 0 && +m.parteMia > 0)) && m.id)
         .map(m => ({ id: String(m.id), tipo: m.tipo, categoria: typeof m.categoria === 'string' ? m.categoria.slice(0, 30) : undefined, nombre: m.nombre.slice(0, 40), monto: Math.round(+m.monto * 100) / 100, fecha: +m.fecha || Date.now(), deudaId: m.deudaId ? String(m.deudaId) : undefined, metaId: m.metaId ? String(m.metaId) : undefined,
           pago: m.tipo === 'gasto' && typeof m.pago === 'string' && m.pago && m.pago !== 'Efectivo' ? m.pago.slice(0, 24) : undefined,
           comision: m.tipo === 'aporte' && +m.comision > 0 ? r2(+m.comision) : m.tipo === 'aporte' ? 0 : undefined,
           desc: m.tipo !== 'aporte' && typeof m.desc === 'string' && m.desc.trim() ? m.desc.slice(0, 300) : undefined,
-          sid: vincPend && m.sid ? String(m.sid).slice(0, 60) : undefined }));
+          sid: vincPend && m.sid ? String(m.sid).slice(0, 60) : undefined,
+          parteMia: m.tipo === 'gasto' && m.parteMia != null && +m.parteMia >= 0 ? r2(+m.parteMia) : undefined,
+          pagadoPor: typeof m.pagadoPor === 'string' ? m.pagadoPor.slice(0, 40) : undefined,
+          reembolso: m.reembolso ? true : undefined,
+          grupo: m.grupo && m.grupo.id ? { id: String(m.grupo.id).slice(0, 60), eid: m.grupo.eid ? String(m.grupo.eid).slice(0, 60) : undefined, nombre: String(m.grupo.nombre || '').slice(0, 60) } : undefined }));
       extrasPend = vincPend ? { aplicadas: d.aplicadas, enviadas: d.enviadas, apodos: d.apodos } : null;
       if (!validos.length && !dVal.length && !metasPend.length && !(Array.isArray(d.metas) && d.metas.length)) throw 0;
       const ids = new Set(movs.map(m => m.id));
@@ -3584,6 +3769,7 @@
       const nuevos = new Set(deudasPend.filter(d => d && d.persona && !d.contacto).map(d => norm(d.persona)));
       if (nuevos.size) { const a = leerJ(KEY_ASIG, {}); escribirJ(KEY_ASIG, { on: true, hechos: (a.hechos || []).filter(h => !nuevos.has(h)) }); }
     }
+    deudasPend = deudasPend.filter(d => !(d.grupo && deudas.some(x => x.grupo && x.grupo.id === d.grupo.id && norm(x.persona) === norm(d.persona))));
     deudas = deudas.concat(deudasPend); guardarDeudas();
     metas = metas.concat(metasPend); guardarMetas(); metasPend = [];
     if (logradasPend.length) { logradas = logradas.concat(logradasPend); guardarLogradas(); logradasPend = []; }
@@ -3812,7 +3998,8 @@
       gasto: CATS_DEF.gasto.map(n => ({ id: idCat(), nombre: n, presupuesto: 0 })),
       pagos: PAGOS_DEF.map(n => ({ id: idCat(), nombre: n }))
     }; guardarCats();
-    try { [KEY_RESP, KEY_AV_RESP, KEY_AV_DEU, 'cuadre_asignar_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { [KEY_RESP, KEY_AV_RESP, KEY_AV_DEU, 'cuadre_asignar_v1', 'cuadre_grupos_aplic_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { gAplic = {}; } catch (e) {}
     escribir(KEY_PRIMER, Date.now());
     cerrarHoja();
     ['movimientos', 'deudas', 'metas', 'stats', 'barras', 'aportes'].forEach(v => $(v).classList.remove('on'));
@@ -4016,7 +4203,7 @@
   }
 
   /* ----- Escuchar cambios en vivo (contactos, deudas que te envían y respuestas a las tuyas) ----- */
-  function pararEscuchas() { while (escuchas.length) { try { escuchas.pop()(); } catch (e) {} } }
+  function pararEscuchas() { while (escuchas.length) { try { escuchas.pop()(); } catch (e) {} } pararGrupos(); }
   function escuchar() {
     if (!FB || !cuenta.uid) return;
     sincronizarPush();
@@ -4043,6 +4230,7 @@
     escuchas.push(onSnapshot(query(collection(fbDb, 'deudasComp'), where('de', '==', u), where('avisado', '==', false)), s => {
       s.forEach(d => procesarRespuesta(d.id, d.data()));
     }, fallo));
+    escucharGrupos();
   }
   // La otra persona aceptó o rechazó una deuda que enviaste
   const esperaVinc = {};
@@ -4146,6 +4334,13 @@
     const ahora = Date.now();
     if (acc === 'corregir') { aplicarCorreccion(d, +delta || 0); if (d.compartida) delete d.compartida.pend; guardarDeudas(); return; }
     if (acc === 'abono' && monto >= pendienteDe(d)) acc = 'saldar';   // si el abono cubre todo, se cierra
+    if (d.sinMov && (acc === 'saldar' || acc === 'abono')) {
+      const m = acc === 'saldar' ? pendienteDe(d) : r2(monto);
+      if (m > 0) { const mv = movReembolso(d, m, pago); if (acc === 'abono') d.abonos = (d.abonos || []).concat({ monto: m, fecha: ahora, movId: mv.id }); }
+      if (acc === 'saldar') { d.estado = 'cerrada'; d.fechaCierre = ahora; }
+      if (d.compartida) delete d.compartida.pend;
+      guardar(movs); guardarDeudas(); return;
+    }
     if (acc === 'saldar') {
       if (d.tipo === 'debo') {
         const g = gastado != null ? gastado : d.monto;
@@ -4169,6 +4364,15 @@
     }
     if (d.compartida) delete d.compartida.pend;
     guardar(movs); guardarDeudas();
+  }
+
+  // Deudas de una cuenta en grupo (sinMov): el dinero ya está en tus movimientos, así que pagarlas es un reembolso, no un ingreso o gasto nuevo
+  function movReembolso(d, monto, pago) {
+    const base = { id: nuevoId(), categoria: 'Reembolso', monto: r2(monto), fecha: Date.now(), deudaId: d.id, reembolso: true };
+    const g = d.grupo ? ` · ${d.grupo.nombre}` : '';
+    const m = d.tipo === 'medeben' ? Object.assign(base, { tipo: 'ingreso', nombre: `Reembolso de ${d.persona}${g}` })
+      : Object.assign(base, { tipo: 'gasto', nombre: `Pago a ${d.persona}${g}`, parteMia: 0 }, pago && pago !== 'Efectivo' ? { pago } : {});
+    movs.push(m); return m;
   }
 
   /* ----- Vincular una deuda vieja (de una persona sin app) a un contacto -----
@@ -4206,7 +4410,7 @@
     const a = leerJ(KEY_ASIG, {}); if (!a.on) return [];
     const hechos = a.hechos || [], g = {};
     deudas.forEach(d => {
-      if (!d.persona || d.contacto || d.vinculando || hechos.includes(norm(d.persona))) return;
+      if (!d.persona || d.contacto || d.vinculando || d.grupo || hechos.includes(norm(d.persona))) return;
       const k = norm(d.persona); g[k] = g[k] || { k, nombre: d.persona, total: 0, activas: 0 };
       g[k].total++; if (d.estado !== 'cerrada') g[k].activas++;
     });
@@ -4221,7 +4425,7 @@
   // Lo que ya tienes compartido con ese contacto (p. ej. porque importó antes y te envió sus deudas)
   const netoDe = lista => r2(lista.reduce((a, d) => a + (d.tipo === 'medeben' ? 1 : -1) * Math.max(0, pendienteDe(d)), 0));
   const textoNeto = (n, quien) => n > 0.004 ? `${quien} te debe <b>${fmt(n)}</b>` : n < -0.004 ? `le debes <b>${fmt(-n)}</b> a ${quien}` : 'están <b>a mano</b>';
-  const compartidasCon = uid => deudas.filter(d => d.contacto === uid && d.compartida && d.compartida.estado === 'aceptada');
+  const compartidasCon = uid => deudas.filter(d => d.contacto === uid && !d.grupo && d.compartida && d.compartida.estado === 'aceptada');
   const solicitudesDe = uid => recibidas.filter(r => r.de === uid).length;
   const SEL_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   function infoAsig(sel) {
@@ -4395,7 +4599,7 @@
       let unidaA = null, comp = [], resto = 0;
       if (si && !aplicadas[v.id] && !deudas.some(d => d.compartida && d.compartida.id === v.id)) {
         const tipo = v.tipo === 'medeben' ? 'debo' : 'medeben', p = { nombre: nombreContacto(v.de, v.deNombre), uid: v.de };
-        const compOk = d => d.estado !== 'cerrada' && d.compartida && d.compartida.con === v.de && d.compartida.estado === 'aceptada' && !d.compartida.pend;
+        const compOk = d => d.estado !== 'cerrada' && !d.grupo && d.compartida && d.compartida.con === v.de && d.compartida.estado === 'aceptada' && !d.compartida.pend;
         resto = r2(v.monto);
         deudas.filter(d => compOk(d) && d.tipo !== tipo && pendienteDe(d) > 0).sort((a, b) => a.fecha - b.fecha).forEach(o => {
           if (!(resto > 0)) return;
@@ -4452,6 +4656,464 @@
 
   /* ----- Sección «Cuenta» dentro de Datos ----- */
   const icoGoogle = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
+
+  /* =================== CUENTAS EN GRUPO ===================
+     Varias personas anotan quién pagó qué y entre quiénes se divide. Todos los que tienen la app ven lo mismo en vivo (Firebase: grupos/{id} y grupos/{id}/gastos).
+     En tus movimientos: lo que pagaste tú aparece con su monto real y «tu parte»; lo que pagó otro aparece solo con tu parte (sin salir dinero).
+     Al cerrar, lo que queda entre tú y cada persona pasa a Deudas (sus pagos son reembolsos). */
+  const KEY_GRUPOS = 'cuadre_grupos_v1', KEY_GAPLIC = 'cuadre_grupos_aplic_v1';
+  let grupos = leerJ(KEY_GRUPOS, {}), gAplic = leerJ(KEY_GAPLIC, {}), gEsc = {}, gSel = null, gVista = 'gastos';
+  const guardarGrupos = () => escribirJ(KEY_GRUPOS, grupos);
+  const gRef = gid => FB.doc(fbDb, 'grupos', gid);
+  const gGastoRef = (gid, eid) => FB.doc(fbDb, 'grupos', gid, 'gastos', eid);
+  const miembro = (g, id) => (g.doc.miembros || []).find(x => x.id === id) || { id, nombre: '¿?' };
+  const nombreM = (g, id) => { if (id === cuenta.uid) return 'Tú'; const m = miembro(g, id); return m.uid ? nombreContacto(m.uid, m.nombre) : m.nombre; };
+  const gastosVivos = g => Object.entries(g.gastos || {}).filter(([, e]) => !e.borrado).map(([id, e]) => ({ id, ...e }));
+  const gAbiertos = () => Object.entries(grupos).filter(([, g]) => g.doc && g.doc.estado === 'abierto');
+
+  function pararGrupos() { Object.values(gEsc).forEach(f => { try { f(); } catch (e) {} }); gEsc = {}; }
+  function escucharGrupos() {
+    const { collection, query, where, onSnapshot } = FB, u = cuenta.uid;
+    escuchas.push(onSnapshot(query(collection(fbDb, 'grupos'), where('uids', 'array-contains', u)), s => {
+      const vivos = {};
+      s.forEach(d => {
+        vivos[d.id] = true;
+        const g = grupos[d.id] || (grupos[d.id] = { gastos: {} });
+        const nuevo = !g.doc; g.doc = d.data();
+        if (nuevo && g.doc.creador !== u && g.doc.estado === 'abierto') toast(`Te agregaron a «${g.doc.nombre}»`);
+        if (!gEsc[d.id]) gEsc[d.id] = onSnapshot(collection(fbDb, 'grupos', d.id, 'gastos'), sg => {
+          const gg = grupos[d.id]; if (!gg) return;
+          gg.gastos = {}; sg.forEach(x => { gg.gastos[x.id] = x.data(); }); gg.cargado = true;
+          alCambiarGrupo(d.id);
+        }, e => console.warn('gastos', e));
+        else alCambiarGrupo(d.id);
+      });
+      guardarGrupos(); pintarCardDeudas();
+      if ($('deudas').classList.contains('on')) pintarDeudas();
+    }, e => console.warn('grupos', e)));
+  }
+  function alCambiarGrupo(gid) {
+    const g = grupos[gid]; if (!g || !g.doc) return;
+    guardarGrupos();
+    if (g.cargado) { sincronizarMovsGrupo(gid); if (g.doc.estado === 'cerrado') aplicarCierre(gid); }
+    if (gSel === gid && $('grupo').classList.contains('on')) pintarGrupo();
+    if ($('deudas').classList.contains('on')) pintarDeudas();
+    pintarCardDeudas();
+  }
+
+  // ----- cuentas: quién pagó, a quién le toca y quién le paga a quién -----
+  function saldosGrupo(g) {
+    const s = {}; (g.doc.miembros || []).forEach(m => { s[m.id] = { pago: 0, toca: 0 }; });
+    gastosVivos(g).forEach(e => {
+      if (s[e.paga]) s[e.paga].pago += e.monto;
+      Object.entries(e.reparto || {}).forEach(([id, v]) => { if (s[id]) s[id].toca += v; });
+    });
+    Object.values(s).forEach(x => { x.pago = r2(x.pago); x.toca = r2(x.toca); x.saldo = r2(x.pago - x.toca); });
+    return s;
+  }
+  function liquidar(s) {
+    const mas = Object.entries(s).filter(([, x]) => x.saldo > 0.004).map(([id, x]) => ({ id, v: x.saldo })).sort((a, b) => b.v - a.v);
+    const menos = Object.entries(s).filter(([, x]) => x.saldo < -0.004).map(([id, x]) => ({ id, v: -x.saldo })).sort((a, b) => b.v - a.v);
+    const pagos = []; let i = 0, j = 0;
+    while (i < menos.length && j < mas.length) {
+      const m = r2(Math.min(menos[i].v, mas[j].v));
+      if (m > 0.004) pagos.push({ de: menos[i].id, para: mas[j].id, monto: m });
+      menos[i].v = r2(menos[i].v - m); mas[j].v = r2(mas[j].v - m);
+      if (menos[i].v <= 0.004) i++; if (mas[j].v <= 0.004) j++;
+    }
+    return pagos;
+  }
+  function repartoIgual(total, ids) {
+    const n = ids.length, cents = Math.round(total * 100), base = Math.floor(cents / n), sobra = cents - base * n, r = {};
+    ids.forEach((id, k) => { r[id] = (base + (k < sobra ? 1 : 0)) / 100; });
+    return r;
+  }
+
+  // ----- tus movimientos siguen a la cuenta en grupo -----
+  function sincronizarMovsGrupo(gid) {
+    const g = grupos[gid], me = cuenta.uid; if (!g || !me) return;
+    const quiero = {};
+    if (g.doc.estado !== 'borrado') gastosVivos(g).forEach(e => {
+      const parte = r2((e.reparto || {})[me] || 0);
+      if (e.paga === me) quiero[e.id] = { monto: r2(e.monto), parteMia: parte, pago: e.pago };
+      else if (parte > 0) quiero[e.id] = { monto: 0, parteMia: parte, pagadoPor: nombreM(g, e.paga) };
+      if (quiero[e.id]) Object.assign(quiero[e.id], { nombre: e.concepto, categoria: e.categoria || 'Otros', fecha: e.fecha });
+    });
+    let cambio = false;
+    const antes = movs.length;
+    movs = movs.filter(m => !(m.grupo && m.grupo.id === gid && !quiero[m.grupo.eid]));
+    if (movs.length !== antes) cambio = true;
+    Object.entries(quiero).forEach(([eid, q]) => {
+      let m = movs.find(x => x.grupo && x.grupo.id === gid && x.grupo.eid === eid);
+      if (!m) { m = { id: nuevoId(), tipo: 'gasto' }; movs.push(m); cambio = true; }
+      const nuevo = Object.assign({}, m, { tipo: 'gasto', nombre: q.nombre, categoria: q.categoria, monto: q.monto, parteMia: q.parteMia, fecha: q.fecha, grupo: { id: gid, eid, nombre: g.doc.nombre } });
+      if (q.pagadoPor) nuevo.pagadoPor = q.pagadoPor; else delete nuevo.pagadoPor;
+      if (q.monto > 0 && q.pago) { if (q.pago === 'Efectivo') delete nuevo.pago; else nuevo.pago = q.pago; }
+      if (q.monto === 0) delete nuevo.pago;
+      if (JSON.stringify(nuevo) !== JSON.stringify(m)) { Object.keys(m).forEach(k => delete m[k]); Object.assign(m, nuevo); cambio = true; }
+    });
+    if (cambio) { guardar(movs); pintarInicio(); if ($('movimientos').classList.contains('on')) pintarLista(); }
+  }
+
+  // ----- al cerrar: lo que queda entre tú y cada persona pasa a Deudas -----
+  function aplicarCierre(gid) {
+    const g = grupos[gid], me = cuenta.uid;
+    if (!g || gAplic[gid] || !g.doc.cierre || !me) return;
+    if (deudas.some(d => d.grupo && d.grupo.id === gid)) { gAplic[gid] = true; escribirJ(KEY_GAPLIC, gAplic); return; }   // ya estaban (p. ej. vinieron en un respaldo)
+    const txt = [];
+    (g.doc.cierre.pagos || []).filter(p => p.de === me || p.para === me).forEach(p => {
+      const otro = p.de === me ? p.para : p.de, om = miembro(g, otro), medeben = p.para === me;
+      const d = { id: nuevoId(), tipo: medeben ? 'medeben' : 'debo', estado: 'activa', nombre: g.doc.nombre, persona: om.uid ? nombreContacto(om.uid, om.nombre) : om.nombre,
+        monto: r2(p.monto), fecha: g.doc.cierre.fecha || Date.now(), grupo: { id: gid, nombre: g.doc.nombre }, sinMov: true };
+      if (om.uid) { d.contacto = om.uid; d.compartida = { id: `g_${gid}_${[me, om.uid].sort().join('_')}`, con: om.uid, estado: 'aceptada', rol: me < om.uid ? 'yo' : 'otro' }; }
+      deudas.push(d);
+      txt.push(medeben ? `${d.persona} te debe ${fmt(d.monto)}` : `le debes ${fmt(d.monto)} a ${d.persona}`);
+    });
+    gAplic[gid] = true; escribirJ(KEY_GAPLIC, gAplic); guardarDeudas();
+    if (g.doc.cierre.por !== me) {
+      const division = g.doc.creador === g.doc.cierre.por && (g.doc.cierre.fecha - (g.doc.creadoMs || 0)) < 120000;
+      infosComp.push({ ic: '👥', titulo: division ? `${g.doc.cierre.porNombre || 'Alguien'} dividió «${g.doc.nombre}» contigo` : `Se cerró «${g.doc.nombre}»`, texto: txt.length ? txt.join(' · ') + '. Ya está en Deudas.' : 'Quedaste a mano: no hay deudas.' });
+      intentarMostrarComp();
+    }
+    pintarDeudas(); pintarInicio();
+  }
+
+  // ----- lista en Deudas -----
+  function htmlGrupos(activas) {
+    const lista = Object.entries(grupos).filter(([, g]) => g.doc && (activas ? g.doc.estado === 'abierto' : g.doc.estado === 'cerrado'))
+      .sort((a, b) => ((b[1].doc.cierre && b[1].doc.cierre.fecha) || b[1].doc.creadoMs || 0) - ((a[1].doc.cierre && a[1].doc.cierre.fecha) || a[1].doc.creadoMs || 0));
+    if (!lista.length) return '';
+    return `<div class="seccion"><span>Cuentas en grupo</span><span class="cuenta">${lista.length}</span></div>` + lista.map(([gid, g]) => {
+      const tot = r2(gastosVivos(g).reduce((a, e) => a + e.monto, 0)), mi = (saldosGrupo(g)[cuenta.uid] || { saldo: 0 }).saldo;
+      const cls = mi > 0.004 ? 'pos' : mi < -0.004 ? 'neg' : '';
+      return `<div class="item deuda grupo${activas ? '' : ' cerrada'}" data-gid="${gid}">
+        <div class="info"><div class="nombre"><span class="ico-g">👥</span>${esc(g.doc.nombre)}</div>
+          <div class="persona"><span>${(g.doc.miembros || []).length} personas · total ${fmt(tot)}${activas ? '' : ' · cerrada'}</span></div></div>
+        <div class="valor ${cls}">${mi > 0.004 ? '+' + fmt(mi) : mi < -0.004 ? '−' + fmt(-mi) : 'a mano'}</div>${icoChev}</div>`;
+    }).join('');
+  }
+  $('listaDeudas').addEventListener('click', e => { const it = e.target.closest('.item.grupo'); if (it) { e.stopPropagation(); abrirGrupo(it.dataset.gid); } }, true);
+
+  // ----- pantalla de la cuenta -----
+  function abrirGrupo(gid) {
+    if (!grupos[gid]) { toast('No se encontró esa cuenta en grupo.'); return; }
+    gSel = gid; gVista = 'gastos'; pintarGrupo();
+    $('inicio').classList.add('off'); $('grupo').classList.add('on'); $('gCuerpo').scrollTop = 0;
+  }
+  $('cerrarGrupo').onclick = () => {
+    if (hojaAbierta) cerrarHoja();
+    $('grupo').classList.remove('on'); gSel = null;
+    if (!document.querySelector('.view.on:not(#inicio)')) { $('inicio').classList.remove('off'); pintarInicio(); }
+    if ($('deudas').classList.contains('on')) pintarDeudas();
+  };
+  $('segGrupo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.t === gVista) return; gVista = b.dataset.t; pintarGrupo(); $('gCuerpo').scrollTop = 0; });
+  function pintarGrupo() {
+    const g = grupos[gSel]; if (!g || !g.doc) return;
+    const abierta = g.doc.estado === 'abierto', sal = saldosGrupo(g), mi = (sal[cuenta.uid] || { saldo: 0 }).saldo;
+    const vivos = gastosVivos(g).sort((a, b) => b.fecha - a.fecha), tot = r2(vivos.reduce((a, e) => a + e.monto, 0));
+    $('gTitulo').textContent = g.doc.nombre;
+    $('gResumen').innerHTML = `<small>${(g.doc.miembros || []).length} personas · ${vivos.length} gasto${vivos.length === 1 ? '' : 's'} · total ${fmt(tot)}</small>
+      <b class="${mi > 0.004 ? 'pos' : mi < -0.004 ? 'neg' : ''}">${mi > 0.004 ? 'Te deben ' + fmt(mi) : mi < -0.004 ? 'Debes ' + fmt(-mi) : 'Estás a mano'}</b>
+      ${abierta ? '' : `<div class="g-cerrada">🔒 Cerrada el ${fmtDia(g.doc.cierre.fecha)} por ${esc(g.doc.cierre.por === cuenta.uid ? 'ti' : g.doc.cierre.porNombre || '')}. Lo pendiente está en Deudas.</div>`}`;
+    const seg = $('segGrupo'); seg.dataset.t = gVista;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === gVista));
+    seg.querySelector('.indicador').style.transform = `translateX(${gVista === 'cuentas' ? 100 : 0}%)`;
+    let h = '';
+    if (gVista === 'gastos') {
+      if (abierta) h += `<button class="btn verde full" id="gNuevoGasto" style="margin-bottom:12px">+ Agregar gasto</button>`;
+      h += vivos.length ? vivos.map(e => {
+        const n = Object.keys(e.reparto || {}).length, todos = n === (g.doc.miembros || []).length, parte = r2((e.reparto || {})[cuenta.uid] || 0);
+        return `<button class="g-gasto" data-eid="${e.id}"><div class="info"><div class="nombre">${esc(e.concepto)}</div>
+          <div class="meta">Pagó ${esc(nombreM(g, e.paga))} · entre ${todos ? 'todos' : n} · ${fmtDia(e.fecha)}</div></div>
+          <div class="valor">${fmt(e.monto)}<small>${parte > 0 ? 'tu parte ' + fmt(parte) : 'no entras'}</small></div></button>`;
+      }).join('') : `<div class="vacio-sec">${abierta ? 'Aún no hay gastos. Agrega el primero: quién pagó y entre quiénes se divide.' : 'Sin gastos.'}</div>`;
+    } else {
+      h += `<div class="seccion"><span>Por persona</span></div>` + (g.doc.miembros || []).map(m => {
+        const x = sal[m.id] || { pago: 0, toca: 0, saldo: 0 };
+        return `<div class="g-persona"><span class="nm">${esc(nombreM(g, m.id))}${m.uid ? '' : ' <small style="color:var(--muted)">(sin app)</small>'}</span>
+          <span class="sd ${x.saldo > 0.004 ? 'pos' : x.saldo < -0.004 ? 'neg' : ''}">${x.saldo > 0.004 ? '+' + fmt(x.saldo) : x.saldo < -0.004 ? '−' + fmt(-x.saldo) : 'a mano'}</span>
+          <span class="dt">Pagó ${fmt(x.pago)} · le toca ${fmt(x.toca)}</span></div>`;
+      }).join('');
+      const pagos = abierta ? liquidar(sal) : (g.doc.cierre.pagos || []);
+      h += `<div class="seccion"><span>${abierta ? 'Quién le paga a quién' : 'Así quedó'}</span></div>` + (pagos.length ? pagos.map(p =>
+        `<div class="g-pago${p.de === cuenta.uid || p.para === cuenta.uid ? ' mio' : ''}"><b>${esc(nombreM(g, p.de))}</b><span class="fl">→</span><b>${esc(nombreM(g, p.para))}</b><b>${fmt(p.monto)}</b></div>`).join('')
+        : `<div class="vacio-sec">Todos están a mano.</div>`);
+      if (abierta) h += `<button class="btn verde full" id="gCerrar" style="margin-top:14px">Cerrar la cuenta</button>
+        <p class="det" style="margin-top:8px">Al cerrar, lo que queda entre tú y cada persona pasa a Deudas. Ya no se podrán agregar gastos.</p>`;
+    }
+    $('gCuerpo').innerHTML = h;
+    $('gMas').hidden = false;
+  }
+  $('gCuerpo').addEventListener('click', e => {
+    if (e.target.closest('#gNuevoGasto')) { abrirGGasto(null); return; }
+    if (e.target.closest('#gCerrar')) { abrirCerrarGrupo(); return; }
+    const b = e.target.closest('.g-gasto'); if (b) abrirGGasto(b.dataset.eid);
+  });
+
+  // ----- crear / editar la cuenta -----
+  let gnOtros = [], gnEdit = null;
+  function pintarGnChips() { $('gnChips').innerHTML = gnOtros.map((o, i) => `<span class="g-chip">${esc(o.nombre)}<button type="button" data-i="${i}" aria-label="Quitar">×</button></span>`).join(''); }
+  function abrirGNuevo(gid) {
+    if (!cuenta.uid) { toast('Inicia sesión en Estadísticas → Datos → Cuenta para usar Cuentas en grupo.'); return; }
+    gnEdit = gid || null;
+    const g = gid && grupos[gid];
+    $('gnTitulo').textContent = g ? 'Editar cuenta en grupo' : 'Nueva cuenta en grupo';
+    $('gnGuardar').textContent = g ? 'Guardar' : 'Crear';
+    $('gnNombre').value = g ? g.doc.nombre : '';
+    const dentro = g ? new Set((g.doc.miembros || []).map(m => m.uid).filter(Boolean)) : new Set();
+    $('gnContactos').innerHTML = contactos.length ? contactos.map(c => `<label class="g-fila"><input type="checkbox" value="${esc(c.uid)}"${dentro.has(c.uid) ? ' checked' : ''}><span class="nm">👤 ${esc(c.nombre)}</span></label>`).join('')
+      : '<p class="det">Aún no tienes contactos con la app. Puedes agregar personas por su nombre abajo.</p>';
+    gnOtros = g ? (g.doc.miembros || []).filter(m => !m.uid).map(m => ({ id: m.id, nombre: m.nombre })) : [];
+    pintarGnChips(); $('gnOtro').value = ''; $('gnErr').textContent = '';
+    abrirHoja($('hojaGNuevo'));
+  }
+  $('nuevoGrupo').onclick = () => abrirGNuevo(null);
+  $('gnCancelar').onclick = cerrarHoja;
+  const agregarOtro = () => { const n = $('gnOtro').value.trim(); if (!n) return; gnOtros.push({ id: 'n' + nuevoId(), nombre: n.slice(0, 30) }); $('gnOtro').value = ''; pintarGnChips(); $('gnOtro').focus(); };
+  $('gnAgregar').onclick = agregarOtro;
+  $('gnOtro').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarOtro(); } });
+  $('gnChips').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; gnOtros.splice(+b.dataset.i, 1); pintarGnChips(); });
+  $('gnGuardar').onclick = async () => {
+    const nombre = $('gnNombre').value.trim();
+    if (!nombre) { $('gnErr').textContent = 'Ponle un nombre a la cuenta.'; return; }
+    const elegidos = [...$('gnContactos').querySelectorAll('input:checked')].map(i => contactos.find(c => c.uid === i.value)).filter(Boolean);
+    const miembros = [{ id: cuenta.uid, nombre: cuenta.nombre, uid: cuenta.uid }]
+      .concat(elegidos.map(c => ({ id: c.uid, nombre: c.real || c.nombre, uid: c.uid })), gnOtros.map(o => ({ id: o.id, nombre: o.nombre, uid: null })));
+    if (miembros.length < 2) { $('gnErr').textContent = 'Agrega al menos a otra persona.'; return; }
+    const g = gnEdit && grupos[gnEdit];
+    if (g) {   // no se puede sacar a alguien que ya está en algún gasto
+      const usados = new Set(); gastosVivos(g).forEach(e => { usados.add(e.paga); Object.keys(e.reparto || {}).forEach(id => usados.add(id)); });
+      const fuera = (g.doc.miembros || []).filter(m => !miembros.some(x => x.id === m.id) && usados.has(m.id));
+      if (fuera.length) { $('gnErr').textContent = `${fuera.map(m => nombreM(g, m.id)).join(', ')} ya está en algún gasto: no se puede quitar.`; return; }
+    }
+    try { await cargarFB(); } catch (e) { $('gnErr').textContent = 'Necesitas conexión la primera vez.'; return; }
+    const uids = miembros.filter(m => m.uid).map(m => m.uid);
+    const gid = gnEdit || nuevoId() + nuevoId();
+    const datos = { nombre: nombre.slice(0, 40), miembros, uids };
+    if (g) FB.updateDoc(gRef(gid), datos).catch(er => toast('No se pudo guardar: ' + (er.code || er.message)));
+    else {
+      Object.assign(datos, { creador: cuenta.uid, creadorNombre: cuenta.nombre, estado: 'abierto', creadoMs: Date.now(), creado: FB.serverTimestamp() });
+      grupos[gid] = { doc: Object.assign({}, datos, { creado: Date.now() }), gastos: {}, cargado: true }; guardarGrupos();
+      FB.setDoc(gRef(gid), datos).catch(er => toast('No se pudo crear: ' + (er.code || er.message)));
+      uids.filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `Te agregó a la cuenta en grupo «${datos.nombre}».`));
+    }
+    const nuevosUids = g ? uids.filter(u => !(g.doc.uids || []).includes(u)) : [];
+    nuevosUids.forEach(u => avisarPush(u, `Te agregó a la cuenta en grupo «${datos.nombre}».`));
+    if (g) { g.doc = Object.assign({}, g.doc, datos); guardarGrupos(); }
+    cerrarHoja();
+    setTimeout(() => { if (g) pintarGrupo(); else abrirGrupo(gid); }, 280);
+  };
+
+  // ----- agregar / editar un gasto -----
+  let ggEdit = null, ggModo = 'igual';
+  function abrirGGasto(eid) {
+    const g = grupos[gSel]; if (!g) return;
+    const abierta = g.doc.estado === 'abierto', e = eid ? g.gastos[eid] : null;
+    if (eid && !abierta) { toast('La cuenta está cerrada: ya no se pueden cambiar sus gastos.'); return; }
+    ggEdit = eid || null;
+    $('ggTitulo').textContent = e ? 'Editar gasto' : 'Nuevo gasto';
+    $('ggConcepto').value = e ? e.concepto : '';
+    $('ggMonto').value = e ? String(e.monto) : '';
+    $('ggPaga').innerHTML = (g.doc.miembros || []).map(m => `<option value="${esc(m.id)}">${esc(nombreM(g, m.id))}</option>`).join('');
+    $('ggPaga').value = e ? e.paga : cuenta.uid;
+    opcionesPago($('ggPago'), e && e.pago ? e.pago : 'Efectivo');
+    $('ggCat').innerHTML = catsData.gasto.map(c => `<option value="${esc(c.nombre)}">${esc(c.nombre)}</option>`).join('');
+    $('ggCat').value = e && catsData.gasto.some(c => c.nombre === e.categoria) ? e.categoria : (catsData.gasto.some(c => c.nombre === 'Comida') ? 'Comida' : catsData.gasto[0].nombre);
+    $('ggFecha').value = isoDia(e ? e.fecha : Date.now());
+    ggModo = e ? e.modo || 'igual' : 'igual';
+    $('ggFilas').innerHTML = (g.doc.miembros || []).map(m => {
+      const v = e ? (e.reparto || {})[m.id] : undefined;
+      return `<label class="g-fila" data-id="${esc(m.id)}"><input type="checkbox"${!e || v != null ? ' checked' : ''}><span class="nm">${esc(nombreM(g, m.id))}</span>
+        <span class="parte"></span><input class="g-monto" type="text" inputmode="decimal" placeholder="0.00" value="${v != null ? v : ''}"></label>`;
+    }).join('');
+    $('ggErr').textContent = ''; $('ggBorrar').hidden = !e;
+    pintarReparto(); abrirHoja($('hojaGGasto'));
+    if (!e) setTimeout(() => $('ggConcepto').focus(), 350);
+  }
+  function pintarReparto() {
+    const seg = $('segReparto'); seg.dataset.t = ggModo;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === ggModo));
+    seg.querySelector('.indicador').style.transform = `translateX(${ggModo === 'montos' ? 100 : 0}%)`;
+    $('ggCampoPago').hidden = $('ggPaga').value !== cuenta.uid;
+    const total = r2(leerMonto($('ggMonto').value) || 0), filas = [...$('ggFilas').querySelectorAll('.g-fila')];
+    const marcados = filas.filter(f => f.querySelector('input[type=checkbox]').checked);
+    filas.forEach(f => { const mon = ggModo === 'montos'; f.querySelector('.g-monto').hidden = !mon; f.querySelector('input[type=checkbox]').hidden = mon; f.querySelector('.parte').hidden = mon; });
+    const c = $('ggCuadre');
+    if (ggModo === 'igual') {
+      const r = marcados.length && total > 0 ? repartoIgual(total, marcados.map(f => f.dataset.id)) : {};
+      filas.forEach(f => { f.querySelector('.parte').textContent = r[f.dataset.id] != null ? fmt(r[f.dataset.id]) : '—'; });
+      c.className = 'g-cuadre'; c.textContent = marcados.length ? `${marcados.length} persona${marcados.length === 1 ? '' : 's'}${total > 0 ? ' · ' + fmt(r2(total / marcados.length)) + ' c/u' : ''}` : 'Marca al menos a una persona.';
+    } else {
+      const suma = r2(filas.reduce((a, f) => a + (leerMonto(f.querySelector('.g-monto').value) || 0), 0)), dif = r2(total - suma);
+      c.className = 'g-cuadre ' + (Math.abs(dif) < 0.005 && total > 0 ? 'ok' : 'mal');
+      c.textContent = !(total > 0) ? 'Escribe primero el monto total.' : Math.abs(dif) < 0.005 ? '✓ Cuadra con el total' : dif > 0 ? `Falta repartir ${fmt(dif)}` : `Te pasaste por ${fmt(-dif)}`;
+    }
+  }
+  $('segReparto').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ggModo = b.dataset.t; pintarReparto(); });
+  ['ggMonto', 'ggFilas', 'ggPaga'].forEach(id => { $(id).addEventListener('input', pintarReparto); $(id).addEventListener('change', pintarReparto); });
+  $('ggCancelar').onclick = cerrarHoja;
+  $('ggGuardar').onclick = () => {
+    const g = grupos[gSel]; if (!g) return;
+    const err = t => { $('ggErr').textContent = t; };
+    const concepto = $('ggConcepto').value.trim(), monto = r2(leerMonto($('ggMonto').value) || 0), dia = $('ggFecha').value;
+    if (!concepto) return err('Escribe qué fue.');
+    if (!(monto > 0)) return err('Escribe un monto mayor a 0.');
+    if (!dia || dia > isoDia(Date.now())) return err('Elige una fecha que no sea futura.');
+    const filas = [...$('ggFilas').querySelectorAll('.g-fila')];
+    let reparto = {};
+    if (ggModo === 'igual') {
+      const ids = filas.filter(f => f.querySelector('input[type=checkbox]').checked).map(f => f.dataset.id);
+      if (!ids.length) return err('Marca al menos a una persona.');
+      reparto = repartoIgual(monto, ids);
+    } else {
+      filas.forEach(f => { const v = r2(leerMonto(f.querySelector('.g-monto').value) || 0); if (v > 0) reparto[f.dataset.id] = v; });
+      const suma = r2(Object.values(reparto).reduce((a, v) => a + v, 0));
+      if (Math.abs(suma - monto) >= 0.005) return err(suma < monto ? `Falta repartir ${fmt(r2(monto - suma))}.` : `Los montos suman ${fmt(suma)}: más que el total.`);
+    }
+    const previo = ggEdit ? g.gastos[ggEdit] : null;
+    let fecha;
+    if (previo && isoDia(previo.fecha) === dia) fecha = previo.fecha;
+    else if (dia === isoDia(Date.now())) fecha = Date.now();
+    else { const [y, mo, d] = dia.split('-').map(Number); fecha = new Date(y, mo - 1, d, 12, 0, 0).getTime(); }
+    const paga = $('ggPaga').value;
+    const datos = { concepto: concepto.slice(0, 40), monto, paga, reparto, modo: ggModo, categoria: $('ggCat').value, fecha, por: cuenta.uid, porNombre: cuenta.nombre };
+    if (paga === cuenta.uid) datos.pago = $('ggPago').value; else if (previo && previo.paga === paga && previo.pago) datos.pago = previo.pago;
+    const eid = ggEdit || nuevoId();
+    g.gastos[eid] = datos; alCambiarGrupo(gSel);   // se ve al instante; Firebase lo confirma después
+    cargarFB().then(() => FB.setDoc(gGastoRef(gSel, eid), datos)).catch(er => toast('Se enviará cuando tengas conexión.'));
+    (g.doc.uids || []).filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `${ggEdit ? 'Cambió' : 'Agregó'} «${datos.concepto}» ${fmt(monto)} en «${g.doc.nombre}».`));
+    cerrarHoja(); toast(ggEdit ? 'Gasto actualizado' : 'Gasto agregado');
+  };
+  let ggBorrarPaso = false;
+  $('ggBorrar').onclick = () => {
+    const g = grupos[gSel]; if (!g || !ggEdit) return;
+    if (!ggBorrarPaso) { ggBorrarPaso = true; $('ggBorrar').textContent = 'Sí, eliminar gasto'; setTimeout(() => { ggBorrarPaso = false; $('ggBorrar').textContent = 'Eliminar gasto'; }, 4000); return; }
+    ggBorrarPaso = false; $('ggBorrar').textContent = 'Eliminar gasto';
+    const eid = ggEdit, datos = Object.assign({}, g.gastos[eid], { borrado: true });
+    g.gastos[eid] = datos; alCambiarGrupo(gSel);
+    cargarFB().then(() => FB.setDoc(gGastoRef(gSel, eid), datos)).catch(() => {});
+    cerrarHoja(); toast('Gasto eliminado');
+  };
+
+  // ----- opciones, cerrar y compartir -----
+  let gmAccion = null;
+  function abrirGMas(modo) {
+    const g = grupos[gSel]; if (!g) return;
+    const abierta = g.doc.estado === 'abierto', creador = g.doc.creador === cuenta.uid;
+    gmAccion = modo;
+    $('gmEditar').hidden = $('gmCompartir').hidden = $('gmBorrar').hidden = modo !== 'opciones';
+    $('gmBotones').hidden = modo === 'opciones';
+    if (modo === 'opciones') {
+      $('gmTitulo').textContent = g.doc.nombre; $('gmTexto').textContent = ''; $('gmLista').innerHTML = '';
+      $('gmEditar').hidden = !abierta; $('gmBorrar').hidden = !(abierta && creador);
+    }
+    abrirHoja($('hojaGMas'));
+  }
+  $('gMas').onclick = () => abrirGMas('opciones');
+  $('gmCancelar').onclick = cerrarHoja;
+  $('gmEditar').onclick = () => { const gid = gSel; cerrarHoja(); setTimeout(() => abrirGNuevo(gid), 280); };
+  function textoResumen(g) {
+    const sal = saldosGrupo(g), pagos = g.doc.estado === 'abierto' ? liquidar(sal) : (g.doc.cierre.pagos || []);
+    const nm = id => id === cuenta.uid ? cuenta.nombre : nombreM(g, id);
+    return `👥 ${g.doc.nombre}\nTotal: ${fmt(r2(gastosVivos(g).reduce((a, e) => a + e.monto, 0)))}\n\n` +
+      (g.doc.miembros || []).map(m => `• ${nm(m.id)}: pagó ${fmt(sal[m.id].pago)}, le toca ${fmt(sal[m.id].toca)}`).join('\n') +
+      '\n\nQuién le paga a quién:\n' + (pagos.length ? pagos.map(p => `${nm(p.de)} → ${nm(p.para)}: ${fmt(p.monto)}`).join('\n') : 'Todos están a mano.');
+  }
+  $('gmCompartir').onclick = async () => {
+    const g = grupos[gSel]; if (!g) return; const t = textoResumen(g);
+    try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Resumen copiado'); } } catch (e) {}
+  };
+  $('gmBorrar').onclick = () => {
+    const g = grupos[gSel]; if (!g) return;
+    gmAccion = 'borrar';
+    $('gmTitulo').textContent = '¿Eliminar la cuenta?';
+    $('gmTexto').textContent = `Se quitará «${g.doc.nombre}» para todos los participantes, junto con sus gastos en los movimientos de cada uno.`;
+    $('gmLista').innerHTML = ''; $('gmEditar').hidden = $('gmCompartir').hidden = $('gmBorrar').hidden = true; $('gmBotones').hidden = false;
+    $('gmOk').textContent = 'Sí, eliminar'; $('gmOk').className = 'btn rojo';
+  };
+  function abrirCerrarGrupo() {
+    const g = grupos[gSel]; if (!g) return;
+    const pagos = liquidar(saldosGrupo(g)), mios = pagos.filter(p => p.de === cuenta.uid || p.para === cuenta.uid);
+    abrirGMas('cerrar');
+    $('gmTitulo').textContent = '¿Cerrar la cuenta?';
+    $('gmTexto').textContent = 'Ya no se podrán agregar ni cambiar gastos. A cada participante con la app le llegará lo suyo a Deudas.';
+    $('gmLista').innerHTML = `<div class="seccion"><span>Para ti</span></div>` + (mios.length ? mios.map(p => `<div class="g-pago mio">${p.para === cuenta.uid
+      ? `<b>${esc(nombreM(g, p.de))}</b><span class="fl">te debe</span><b class="pos">${fmt(p.monto)}</b>` : `<span class="fl">Le debes a</span><b>${esc(nombreM(g, p.para))}</b><b class="neg">${fmt(p.monto)}</b>`}</div>`).join('')
+      : '<div class="vacio-sec">Quedas a mano: no se crea ninguna deuda.</div>');
+    $('gmOk').textContent = 'Sí, cerrar'; $('gmOk').className = 'btn verde';
+  }
+  $('gmOk').onclick = () => {
+    const g = grupos[gSel], gid = gSel; if (!g) return;
+    if (gmAccion === 'cerrar') {
+      const cierre = { fecha: Date.now(), por: cuenta.uid, porNombre: cuenta.nombre, pagos: liquidar(saldosGrupo(g)) };
+      g.doc = Object.assign({}, g.doc, { estado: 'cerrado', cierre }); guardarGrupos();
+      cargarFB().then(() => FB.updateDoc(gRef(gid), { estado: 'cerrado', cierre })).catch(() => toast('Se cerrará cuando tengas conexión.'));
+      (g.doc.uids || []).filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `Cerró la cuenta en grupo «${g.doc.nombre}». Revisa tus deudas.`));
+      cerrarHoja(); aplicarCierre(gid); pintarGrupo();
+    } else if (gmAccion === 'borrar') {
+      g.doc = Object.assign({}, g.doc, { estado: 'borrado' }); guardarGrupos(); sincronizarMovsGrupo(gid);
+      cargarFB().then(() => FB.updateDoc(gRef(gid), { estado: 'borrado' })).catch(() => {});
+      cerrarHoja(); $('cerrarGrupo').click(); toast('Cuenta eliminada');
+    }
+  };
+
+
+  // ----- «Dividir este gasto» desde el formulario de Gasto -----
+  let divOtros = [];
+  function pintarDivChips() { $('divChips').innerHTML = divOtros.map((o, i) => `<span class="g-chip">${esc(o.nombre)}<button type="button" data-i="${i}" aria-label="Quitar">×</button></span>`).join(''); infoDividir(); }
+  function prepararDividir() {
+    const ab = gAbiertos();
+    $('inDivDestino').innerHTML = `<option value="nuevo">Con otras personas</option>` + ab.map(([gid, g]) => `<option value="${esc(gid)}">Agregar a «${esc(g.doc.nombre)}»</option>`).join('');
+    $('divContactos').innerHTML = contactos.map(c => `<label class="g-fila"><input type="checkbox" value="${esc(c.uid)}"><span class="nm">👤 ${esc(c.nombre)}</span></label>`).join('');
+    divOtros = []; pintarDivChips(); $('divOtro').value = ''; $('divCerrar').checked = true;
+    alCambiarDestino();
+  }
+  function alCambiarDestino() { $('divNuevo').hidden = $('inDivDestino').value !== 'nuevo'; infoDividir(); }
+  function infoDividir() {
+    if ($('opDividir').hidden) return;
+    const monto = r2(leerMonto($('inMonto').value) || 0), dest = $('inDivDestino').value;
+    const n = dest === 'nuevo' ? 1 + $('divContactos').querySelectorAll('input:checked').length + divOtros.length : ((grupos[dest] && grupos[dest].doc.miembros) || []).length;
+    $('divInfo').textContent = n < 2 ? 'Elige con quién lo divides.'
+      : `Partes iguales entre ${n} personas${monto > 0 ? `: tu parte ${fmt(repartoIgual(monto, Array.from({ length: n }, (_, k) => k))[0])} de ${fmt(monto)}` : ''}. En tus movimientos verás el gasto completo con «tu parte».`
+        + (dest === 'nuevo' ? '' : ' Puedes cambiar el reparto en la cuenta.');
+  }
+  $('inDividir').addEventListener('change', () => { $('opDividir').hidden = !$('inDividir').checked; if ($('inDividir').checked) prepararDividir(); });
+  $('inDivDestino').addEventListener('change', alCambiarDestino);
+  $('divContactos').addEventListener('change', infoDividir);
+  $('inMonto').addEventListener('input', infoDividir);
+  const agregarDivOtro = () => { const n = $('divOtro').value.trim(); if (!n) return; divOtros.push({ id: 'n' + nuevoId(), nombre: n.slice(0, 30) }); $('divOtro').value = ''; pintarDivChips(); };
+  $('divAgregar').onclick = agregarDivOtro;
+  $('divOtro').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarDivOtro(); } });
+  $('divChips').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; divOtros.splice(+b.dataset.i, 1); pintarDivChips(); });
+  function dividirDesdeForm({ concepto, categoria, monto, pago, fecha }) {
+    const err = t => { $('errForm').textContent = t; return false; };
+    const dest = $('inDivDestino').value, eid = nuevoId();
+    const gasto = (g) => ({ concepto: concepto.slice(0, 40), monto, paga: cuenta.uid, reparto: repartoIgual(monto, (g.doc.miembros || []).map(m => m.id)), modo: 'igual',
+      categoria, fecha, por: cuenta.uid, porNombre: cuenta.nombre, pago });
+    if (dest !== 'nuevo') {
+      const g = grupos[dest]; if (!g) return err('No se encontró esa cuenta en grupo.');
+      const datos = gasto(g); g.gastos[eid] = datos; alCambiarGrupo(dest);
+      cargarFB().then(() => FB.setDoc(gGastoRef(dest, eid), datos)).catch(() => toast('Se enviará cuando tengas conexión.'));
+      (g.doc.uids || []).filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, `Agregó «${datos.concepto}» ${fmt(monto)} en «${g.doc.nombre}».`));
+      toast(`Agregado a «${g.doc.nombre}»`); return true;
+    }
+    const elegidos = [...$('divContactos').querySelectorAll('input:checked')].map(i => contactos.find(c => c.uid === i.value)).filter(Boolean);
+    if (!elegidos.length && !divOtros.length) return err('Elige con quién lo divides.');
+    const miembros = [{ id: cuenta.uid, nombre: cuenta.nombre, uid: cuenta.uid }]
+      .concat(elegidos.map(c => ({ id: c.uid, nombre: c.real || c.nombre, uid: c.uid })), divOtros.map(o => ({ id: o.id, nombre: o.nombre, uid: null })));
+    const gid = nuevoId() + nuevoId(), uids = miembros.filter(m => m.uid).map(m => m.uid);
+    const doc = { nombre: concepto.slice(0, 40), miembros, uids, creador: cuenta.uid, creadorNombre: cuenta.nombre, estado: 'abierto', creadoMs: Date.now() };
+    const g = grupos[gid] = { doc, gastos: {}, cargado: true };
+    const datos = gasto(g); g.gastos[eid] = datos;
+    if ($('divCerrar').checked) { doc.estado = 'cerrado'; doc.cierre = { fecha: Date.now(), por: cuenta.uid, porNombre: cuenta.nombre, pagos: liquidar(saldosGrupo(g)) }; }
+    guardarGrupos(); alCambiarGrupo(gid);
+    cargarFB().then(async () => { await FB.setDoc(gRef(gid), Object.assign({}, doc, { creado: FB.serverTimestamp() })); await FB.setDoc(gGastoRef(gid, eid), datos); })
+      .catch(() => toast('Se enviará cuando tengas conexión.'));
+    uids.filter(u => u !== cuenta.uid).forEach(u => avisarPush(u, doc.estado === 'cerrado' ? `Dividió «${doc.nombre}» ${fmt(monto)} contigo. Revisa tus deudas.` : `Te agregó a la cuenta en grupo «${doc.nombre}».`));
+    toast(doc.estado === 'cerrado' ? 'Gasto dividido · ya está en Deudas' : `Cuenta en grupo «${doc.nombre}» creada`);
+    return true;
+  }
+
   /* ----- Notificaciones (avisos con la app cerrada) -----
      El iPhone da una "dirección" para avisarle; se guarda en Firebase (push/{uid}). Cuando le envías algo a un contacto,
      tu app le pide al mensajero (Cloudflare) que avise a las direcciones de esa persona. */
