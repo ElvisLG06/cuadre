@@ -269,6 +269,20 @@
   .g-fila .quitar { border: 0; background: none; color: var(--muted); font-size: 20px; padding: 0 4px; margin-left: auto; }
   .g-fila .nm small { color: var(--muted); }
   #divMontos .g-fila input.g-monto { margin-left: auto; }
+  /* Dividir este gasto: cada parte en su propio bloque de color */
+  :root { --azul-soft: #E3EBF6; --azul-txt: #2D5A8C; }
+  html.oscuro { --azul-soft: #1B2636; --azul-txt: #8DB4E2; }
+  #bloqueDividir > .g-fila { background: var(--green-soft); }
+  #bloqueDividir > .g-fila .nm { font-weight: 600; color: var(--green); }
+  .div-bloque { border-radius: 18px; padding: 12px 12px 4px; margin-bottom: 12px; }
+  .div-bloque.quien { background: var(--azul-soft); padding-bottom: 12px; }
+  .div-bloque.reparto { background: var(--oro-soft); }
+  .div-t { display: block; font-size: 13px; font-weight: 700; margin: 0 4px 10px; }
+  .div-bloque.quien .div-t { color: var(--azul-txt); }
+  .div-bloque.reparto .div-t { color: var(--oro-txt); }
+  .div-bloque .g-fila, .div-bloque .g-agregar input { background: var(--surface); }
+  .div-bloque .g-fila input.g-monto { background: var(--surface-2); border-color: transparent; }
+  .div-bloque .g-cuadre { margin: 2px 4px 10px; }
   #gTitulo { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
   .item.grupo .ico-g { font-size: 18px; margin-right: 4px; }
   #sueldos.on { transform: translateX(0); }
@@ -1275,14 +1289,19 @@
       <textarea id="inDesc" rows="2" maxlength="300" placeholder="Detalles que quieras recordar"></textarea>
     </label>
     <div id="bloqueDividir" hidden>
-      <label class="g-fila" style="margin:2px 0 8px"><input type="checkbox" id="inDividir"><span class="nm">👥 Dividir este gasto</span></label>
+      <label class="g-fila" style="margin:2px 0 10px"><input type="checkbox" id="inDividir"><span class="nm">👥 Dividir este gasto</span></label>
       <div id="opDividir" hidden>
-        <span class="t-campo">¿Con quién lo divides?</span>
-        <div id="divPersonas"></div>
-        <div class="g-agregar" style="margin-bottom:10px"><input id="divOtro" type="text" maxlength="30" placeholder="Agregar persona sin la app" autocomplete="off"><button type="button" class="btn sec" id="divAgregar" style="padding:0 16px">Agregar</button></div>
-        <label class="g-fila"><input type="checkbox" id="divIguales" checked><span class="nm">Partes iguales</span></label>
-        <div id="divMontos" hidden></div>
-        <div class="g-cuadre" id="divInfo"></div>
+        <div class="div-bloque quien">
+          <span class="div-t">👥 ¿Con quién lo divides?</span>
+          <div id="divPersonas"></div>
+          <div class="g-agregar"><input id="divOtro" type="text" maxlength="30" placeholder="Persona sin la app" autocomplete="off"><button type="button" class="btn sec" id="divAgregar" style="padding:0 16px">Agregar</button></div>
+        </div>
+        <div class="div-bloque reparto">
+          <span class="div-t">➗ ¿Cómo lo reparten?</span>
+          <label class="g-fila"><input type="checkbox" id="divIguales" checked><span class="nm">Partes iguales</span></label>
+          <div id="divMontos" hidden></div>
+          <div class="g-cuadre" id="divInfo"></div>
+        </div>
       </div>
     </div>
     <div class="nota-bloqueo" id="notaBloqueo" hidden>Este movimiento está ligado a una deuda o a un gasto dividido: solo puedes cambiar el nombre y la fecha.</div>
@@ -1348,7 +1367,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
-    <p class="version-app">Cuadre · versión <b>40</b></p>
+    <p class="version-app">Cuadre · versión <b>41</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
@@ -5130,7 +5149,7 @@
     }
     infoDividir();
   }
-  // Lo que escribes a mano queda fijo; lo que falta se reparte en partes iguales entre los demás
+  // Lo que escribes a mano queda fijo (aunque lo dejes vacío); lo que falta se reparte en partes iguales entre los que no tocaste
   function rellenarDiv() {
     const total = r2(leerMonto($('inMonto').value) || 0), ins = [...$('divMontos').querySelectorAll('.g-monto')];
     const fijos = ins.filter(i => divFijos[i.dataset.id]), libres = ins.filter(i => !divFijos[i.dataset.id]);
@@ -5164,7 +5183,7 @@
   $('divIguales').addEventListener('change', () => { divFijos = {}; $('divMontos').innerHTML = ''; pintarDivMontos(); });
   $('divMontos').addEventListener('input', e => {
     const i = e.target.closest('.g-monto'); if (!i) return;
-    if (i.value.trim() === '') delete divFijos[i.dataset.id]; else divFijos[i.dataset.id] = true;
+    divFijos[i.dataset.id] = true;   // aunque lo borres entero, no se vuelve a llenar solo
     rellenarDiv(); infoDividir();
   });
   $('inMonto').addEventListener('input', () => { if (!$('opDividir').hidden) { if (!$('divIguales').checked) rellenarDiv(); infoDividir(); } });
