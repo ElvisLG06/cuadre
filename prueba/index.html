@@ -502,7 +502,7 @@
   .segmento[data-t="cerradas"] .indicador { transform: translateX(100%); }
   .item.deuda .persona .estado { color: var(--muted); }
   .item.deuda.cerrada .valor { opacity: .75; }
-  .seccion .cuenta { font-size: 13px; font-weight: 600; letter-spacing: .3px; text-transform: none; color: var(--muted); }
+  .seccion .num-sec { font-size: 13px; font-weight: 600; letter-spacing: .3px; text-transform: none; color: var(--muted); }
   #detDeudaGasto .campo { margin-bottom: 4px; }
   .lista-deudas { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 14px -22px 0; padding: 0 22px 20px; }
   .seccion {
@@ -1367,7 +1367,7 @@
     <input type="file" id="inArchivo" accept=".json,application/json,text/plain" hidden>
     <div class="ultimo" id="ultimoResp"></div>
     <button type="button" class="btn sec full" id="cerrarResp">Cerrar</button>
-    <p class="version-app">Cuadre · versión <b>41</b></p>
+    <p class="version-app">Cuadre · versión <b>42</b></p>
   </div>
 
   <!-- ========== HOJA: CONFIRMAR IMPORTACIÓN ========== -->
@@ -2571,7 +2571,7 @@
         const total = r2(lista.reduce((a, d) => a + pendienteDe(d), 0));
         cab = lista.length ? `<b class="${cls}">${fmt(total)}</b>` : '';
       } else {
-        cab = `<span class="cuenta">${lista.length} ${lista.length === 1 ? 'deuda' : 'deudas'}</span>`;
+        cab = `<span class="num-sec">${lista.length} ${lista.length === 1 ? 'deuda' : 'deudas'}</span>`;
       }
       const vacio = activas
         ? (tipo === 'debo' ? 'No le debes a nadie 🎉' : 'Nadie te debe por ahora')
@@ -4840,7 +4840,7 @@
     const lista = Object.entries(grupos).filter(([, g]) => g.doc && (activas ? g.doc.estado === 'abierto' : g.doc.estado === 'cerrado'))
       .sort((a, b) => ((b[1].doc.cierre && b[1].doc.cierre.fecha) || b[1].doc.creadoMs || 0) - ((a[1].doc.cierre && a[1].doc.cierre.fecha) || a[1].doc.creadoMs || 0));
     if (!lista.length) return '';
-    return `<div class="seccion"><span>Cuentas en grupo</span><span class="cuenta">${lista.length}</span></div>` + lista.map(([gid, g]) => {
+    return `<div class="seccion"><span>Cuentas en grupo</span><span class="num-sec">${lista.length} ${lista.length === 1 ? 'cuenta' : 'cuentas'}</span></div>` + lista.map(([gid, g]) => {
       const tot = r2(gastosVivos(g).reduce((a, e) => a + e.monto, 0)), mi = (saldosGrupo(g)[cuenta.uid] || { saldo: 0 }).saldo;
       const cls = mi > 0.004 ? 'pos' : mi < -0.004 ? 'neg' : '';
       return `<div class="item deuda grupo${activas ? '' : ' cerrada'}" data-gid="${gid}">
